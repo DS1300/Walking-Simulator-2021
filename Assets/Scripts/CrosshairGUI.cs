@@ -83,6 +83,15 @@ public class CrosshairGUI : MonoBehaviour
             m_DefaultReticle = true;
             m_UseReticle = false;
         }
+        if (hit.collider != null)
+        {
+            Bible2 fountain = hit.collider.GetComponentInParent<Bible2>();
+            if (fountain != null)
+            {
+                m_DefaultReticle = !fountain.CanInteract;
+                m_UseReticle = fountain.CanInteract;
+            }
+        }
         RaycastHit doorHit;
         if (Physics.Raycast(playerAim, out doorHit, RayLength, ~0, QueryTriggerInteraction.Ignore))
         {

@@ -262,6 +262,10 @@ namespace WalkingSimulator.Presentation
                         button.onClick.AddListener(ShowHome);
                         break;
 
+                    case "Main Menu":
+                        button.onClick.AddListener(ReturnToMainMenu);
+                        break;
+
                     case "Exit":
                         button.onClick.AddListener(Exit);
                         break;
@@ -671,6 +675,18 @@ namespace WalkingSimulator.Presentation
 
                 yield return null;
             }
+        }
+
+        public void ReturnToMainMenu()
+        {
+            if (!isPauseMenu || loading) return;
+            loading = true;
+            PauseMenu.paused = false;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            SceneManager.LoadScene("Main Menu");
         }
 
         public void Exit()

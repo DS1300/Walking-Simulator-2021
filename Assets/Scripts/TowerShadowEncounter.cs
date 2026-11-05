@@ -27,6 +27,9 @@ public class TowerShadowEncounter : MonoBehaviour
 
     [Tooltip("Optional marker for the exact final player position.")]
     public Transform forwardStepTarget;
+    [Min(0f)] public float cameraLeanDistance = .65f;
+    Vector3 cameraStartLocalPosition;
+    bool cameraLeanActive;
 
     [Tooltip("Stop if no walkable surface is detected beneath the next position.")]
     public bool requireGroundUnderStep = true;
@@ -246,6 +249,8 @@ public class TowerShadowEncounter : MonoBehaviour
     IEnumerator Encounter()
     {
         watching = true;
+        cameraStartLocalPosition = playerCamera.transform.localPosition;
+        cameraLeanActive = true;
 
         // Preserve the original control lock.
         // Do not disable the existing zoom system.
@@ -271,12 +276,16 @@ public class TowerShadowEncounter : MonoBehaviour
         // Move Player X using its actual CharacterController.
         yield return StartCoroutine(StepForward());
 
+        Vector3 leanStart = playerCamera.transform.position;
+        Vector3 leanDirection = Vector3.ProjectOnPlane(stairExit.forward, Vector3.up).normalized;
+        Vector3 leanEnd = leanStart + leanDirection * cameraLeanDistance;
+
         // Recalculate the camera target after the movement.
         Quaternion start = playerCamera.transform.rotation;
 
         Vector3 toFocus =
             cameraFocus.position -
-            playerCamera.transform.position;
+            leanEnd;
 
         Quaternion target = Quaternion.LookRotation(toFocus);
 
@@ -299,6 +308,7 @@ public class TowerShadowEncounter : MonoBehaviour
             float eased = t * t * t *
                 (t * (t * 6f - 15f) + 10f);
 
+            playerCamera.transform.position = Vector3.Lerp(leanStart, leanEnd, eased);
             playerCamera.transform.rotation =
                 Quaternion.Slerp(start, target, eased);
 
@@ -307,8 +317,7 @@ public class TowerShadowEncounter : MonoBehaviour
 
         playerCamera.transform.rotation = target;
         if (sounds != null)
-            sounds.PlayStingWhenSeen(encounterHorrorSting, playerCamera,
-                cameraFocus, entity.transform);
+            sounds.PlaySting(encounterHorrorSting);
 
         ShadowPresenceEffect.Begin(this);
 
@@ -352,13 +361,29 @@ public class TowerShadowEncounter : MonoBehaviour
 
         if (animator != null)
         {
+            float hiddenTimeout = Time.time + 3f;
+
             while (!animator.GetCurrentAnimatorStateInfo(0)
-                       .IsName("Hidden"))
+                       .IsName("Hidden") &&
+                   Time.time < hiddenTimeout)
             {
                 yield return null;
             }
         }
 
+        // The tower creature is not used again; deactivate it so a late
+        // animator transition can never bring it back into view.
+        entity.gameObject.SetActive(false);
+
+        Vector3 returnStart = playerCamera.transform.localPosition;
+        float returnTime = 0f;
+        while (returnTime < .6f)
+        {
+            returnTime += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, returnTime / .6f);
+            playerCamera.transform.localPosition = Vector3.Lerp(returnStart, cameraStartLocalPosition, t);
+            yield return null;
+        }
         RestoreControls();
     }
 
@@ -401,7 +426,7 @@ public class TowerShadowEncounter : MonoBehaviour
         float destinationDistance = direction.magnitude;
         direction.Normalize();
 
-        float wantedDistance = forwardStepTarget == null ? destinationDistance : forwardStepDistance;
+        float wantedDistance = destinationDistance;
 
         // An optional marker specifies the exact destination.
         if (forwardStepTarget != null)
@@ -474,7 +499,10 @@ public class TowerShadowEncounter : MonoBehaviour
             // Move the actual CharacterController on Player X.
             Vector3 before = capsule.transform.position;
 
+            float minimumMove = capsule.minMoveDistance;
+            capsule.minMoveDistance = 0f;
             capsule.Move(displacement);
+            capsule.minMoveDistance = minimumMove;
 
             Vector3 actual =
                 capsule.transform.position - before;
@@ -564,6 +592,9 @@ public class TowerShadowEncounter : MonoBehaviour
             return;
 
         watching = false;
+        if (cameraLeanActive && playerCamera != null)
+            playerCamera.transform.localPosition = cameraStartLocalPosition;
+        cameraLeanActive = false;
 
         if (player != null && playerCamera != null)
         {

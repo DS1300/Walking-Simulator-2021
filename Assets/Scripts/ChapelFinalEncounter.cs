@@ -57,7 +57,12 @@ public class ChapelFinalEncounter : MonoBehaviour
 
     [Header("Ending")]
     public string endingTitle = "TO BE CONTINUED...";
-    public float fadeToBlackDuration = .9f;
+    [Tooltip("Fade to black once the creature reaches the player.")]
+    public float impactFadeDuration = .15f;
+    [Tooltip("Lunge plays this many times faster than lungeDuration.")]
+    [Min(.1f)] public float lungeSpeed = 1.35f;
+    [Tooltip("Distance from the coffin look target the player is moved to, on the aisle centre line.")]
+    [Min(0f)] public float aisleDistance = 2f;
     public float endingAudioFade = 1f;
     public float blackHold = .6f;
     public float titleFadeDuration = 1.2f;
@@ -286,6 +291,9 @@ public class ChapelFinalEncounter : MonoBehaviour
             silence.FadeToSilence(ambienceFadeDuration)
         );
 
+        // Step onto the aisle centre line (coffin -> entrance) so the creature comes straight down it.
+        yield return CenterInAisle(.35f);
+
         // Look toward the coffin.
         yield return view.LookAt(
             coffinLookTarget,
@@ -335,7 +343,7 @@ public class ChapelFinalEncounter : MonoBehaviour
         {
             animator.speed =
                 lungeClipDuration /
-                Mathf.Max(.1f, lungeDuration);
+                Mathf.Max(.1f, lungeDuration / lungeSpeed);
         }
 
         // Existing package's FinalLunge animation.
@@ -370,13 +378,13 @@ public class ChapelFinalEncounter : MonoBehaviour
         float elapsed = 0f;
         bool impacted = false;
 
-        while (elapsed < lungeDuration)
+        while (elapsed < lungeDuration / lungeSpeed)
         {
             elapsed += Time.deltaTime;
 
             float t = Mathf.Clamp01(
                 elapsed /
-                Mathf.Max(.1f, lungeDuration)
+                Mathf.Max(.1f, lungeDuration / lungeSpeed)
             );
 
             float eased = Mathf.SmoothStep(0f, 1f, t);
@@ -403,7 +411,7 @@ public class ChapelFinalEncounter : MonoBehaviour
         yield return Fade(
             blackScreen,
             1f,
-            fadeToBlackDuration
+            impactFadeDuration
         );
 
         pauseWasEnabled = pauseMenu.enabled;
@@ -435,6 +443,29 @@ public class ChapelFinalEncounter : MonoBehaviour
         );
 
         canReturn = true;
+    }
+
+    IEnumerator CenterInAisle(float duration)
+    {
+        var body = view.viewCamera.GetComponentInParent<CharacterController>();
+        if (body == null || coffinLookTarget == null || entranceLookTarget == null) yield break;
+        Vector3 axis = entranceLookTarget.position - coffinLookTarget.position;
+        axis.y = 0f;
+        if (axis.sqrMagnitude < .001f) yield break;
+        axis.Normalize();
+        Vector3 offset = body.transform.position - coffinLookTarget.position;
+        offset.y = 0f;
+        Vector3 lateral = offset - axis * aisleDistance;
+        float moved = 0f;
+        while (moved < 1f)
+        {
+            float step = Mathf.Min(1f - moved, Time.deltaTime / Mathf.Max(.1f, duration));
+            moved += step;
+            body.Move(-lateral * step);
+            yield return null;
+        }
+        var movement = body.GetComponent<PlayerMovement>();
+        if (movement != null) movement.ForgetPreviousTransforms();
     }
 
     IEnumerator Fade(

@@ -28,8 +28,11 @@ public class Bible1 : MonoBehaviour
     [Range(0f, 1f)] public float fireVolume = .55f;
     public WalkingSimulator.Presentation.SpatialEnvironmentAudio fireSound;
 
+    public static bool Collected;
+
     void Start()
     {
+        Collected = false;
         player = GameObject.Find("Player X");
         camera = GameObject.Find("Main Camera");
 
@@ -45,6 +48,7 @@ public class Bible1 : MonoBehaviour
         {
             if ((hit.collider.gameObject.tag == "Bible") && Input.GetMouseButtonDown(0))
             {
+                Collected = true;
                 Destroy(gameObject);
 
                 Fire1.Play();

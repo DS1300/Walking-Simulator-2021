@@ -5,6 +5,9 @@ using UnityEngine;
 public class Bible2 : MonoBehaviour
 {
     public WalkingSimulator.Presentation.SpatialEnvironmentAudio fountainSound;
+    public LowerSpikes lowerSpikes;
+    public bool CanInteract { get { return !activated && Bible1.Collected && lowerSpikes != null && lowerSpikes.IsLowered; } }
+    public bool Placed { get { return activated; } }
     public bool activateState = false;
     public List<GameObject> objectsToActivate;
     private bool canActivate = false;
@@ -44,6 +47,7 @@ public class Bible2 : MonoBehaviour
 
     void Start()
     {
+        if (lowerSpikes == null) lowerSpikes = FindObjectOfType<LowerSpikes>();
         if (objectRendererToChange != null)
             startColour = objectRendererToChange.material;
     }
@@ -88,7 +92,7 @@ public class Bible2 : MonoBehaviour
     }
     private void TryActivate()
     {
-        if (!activated && Input.GetMouseButtonDown(0) && IsAimedAt())
+        if (CanInteract && Input.GetMouseButtonDown(0) && IsAimedAt())
         {
             activated = true;
             canActivate = true;

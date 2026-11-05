@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +13,7 @@ public class LowerSpikes : MonoBehaviour
 
     public Animator lever;
     public Animator spikes;
+    public bool IsLowered { get; private set; }
 
     [Header("Audio")]
     public WalkingSimulator.Presentation.SfxAudioSource leverAudio;
@@ -50,6 +51,11 @@ public class LowerSpikes : MonoBehaviour
 
             spikes.Play("Spikes");
             spikesSoundEnd = PlayOnce(spikesAudio, spikesSound, spikesSoundEnd);
+            yield return null;
+            while (spikes.GetCurrentAnimatorStateInfo(0).IsName("Spikes") &&
+                   spikes.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+                yield return null;
+            IsLowered = true;
         }
     }
 

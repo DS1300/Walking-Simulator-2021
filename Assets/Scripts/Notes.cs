@@ -85,6 +85,40 @@ public class Notes : MonoBehaviour
         }
     }
 
+    public void LayoutNote()
+    {
+        RectTransform panel = noteBody.rectTransform.parent as RectTransform;
+        float width = 900f;
+        float textWidth = 680f;
+        noteBody.fontSize = 32f;
+        noteBody.lineSpacing = 2f;
+        noteBody.paragraphSpacing = 14f;
+        float titleHeight = noteTitle.GetPreferredValues(noteTitle.text, textWidth, Mathf.Infinity).y;
+        float bodyHeight = noteBody.GetPreferredValues(noteBody.text, textWidth, Mathf.Infinity).y;
+        foreach (var page in pages)
+        {
+            titleHeight = Mathf.Max(titleHeight, noteTitle.GetPreferredValues(page.title, textWidth, Mathf.Infinity).y);
+            bodyHeight = Mathf.Max(bodyHeight, noteBody.GetPreferredValues(page.text, textWidth, Mathf.Infinity).y);
+        }
+        float height = 145f + titleHeight + 30f + bodyHeight + 105f;
+        panel.sizeDelta = new Vector2(width, height);
+        PlaceNoteText(noteTitle.rectTransform, textWidth, titleHeight, 145f);
+        PlaceNoteText(noteBody.rectTransform, textWidth, bodyHeight, 145f + titleHeight + 30f);
+        foreach (var label in panel.GetComponentsInChildren<TextMeshProUGUI>(true))
+            if (label != noteTitle && label != noteBody)
+                PlaceNoteText(label.rectTransform, textWidth, 42f,
+                    145f + titleHeight + 30f +
+                    noteBody.GetPreferredValues(noteBody.text, textWidth, Mathf.Infinity).y + 18f);
+    }
+
+    static void PlaceNoteText(RectTransform rect, float width, float height, float top)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+        rect.pivot = new Vector2(.5f, 1f);
+        rect.anchoredPosition = new Vector2(0f, -top);
+        rect.sizeDelta = new Vector2(width, height);
+    }
+
     void ShowNote(NotePage page, bool inWorld)
     {
         openNoteIndex = System.Array.IndexOf(pages, page);
@@ -93,6 +127,7 @@ public class Notes : MonoBehaviour
         RefreshCounter();
         noteTitle.text = page.title;
         noteBody.text = page.text;
+        LayoutNote();
         note.enabled = true;
         if (paperOpen != null)
             audioSource.PlayOneShot(paperOpen, paperVolume * WalkingSimulator.Presentation.AudioPreferences.SfxVolume);

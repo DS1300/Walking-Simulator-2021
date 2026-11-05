@@ -21,6 +21,13 @@ public class BridgeShadowEncounter : MonoBehaviour
     [Min(0f)]
     public float disappearDuration = 1.2f;
 
+    [Header("Camera Focus")]
+    [Tooltip("Turn the view to where the entity appears, hold briefly, then give the mouse back. Movement stays enabled.")]
+    public bool focusCamera = true;
+    [Min(0.05f)] public float focusTurnDuration = .35f;
+    [Min(0f)] public float focusHoldDuration = 1f;
+    public Vector3 focusOffset = new Vector3(0f, 1.2f, 0f);
+
     [Header("Optional Audio")]
     public AudioSource audioSource;
     public AudioClip horrorSting;
@@ -33,6 +40,14 @@ public class BridgeShadowEncounter : MonoBehaviour
 
     BoxCollider approach;
     bool played;
+
+    bool focusing;
+    float focusElapsed;
+    Vector3 focusTarget;
+    Quaternion focusFrom;
+    Transform playerBody;
+    MouseLook[] looks;
+    bool[] lookWasEnabled;
 
     void Awake()
     {
@@ -113,6 +128,9 @@ public class BridgeShadowEncounter : MonoBehaviour
 
         bridgeEntity.SetActive(true);
 
+        if (focusCamera)
+            BeginFocus(start + focusOffset);
+
         Animator animator = bridgeEntity.GetComponent<Animator>();
 
         if (animator != null)
@@ -182,5 +200,67 @@ public class BridgeShadowEncounter : MonoBehaviour
             yield return new WaitForSeconds(disappearDuration);
 
         bridgeEntity.SetActive(false);
+    }
+
+    void BeginFocus(Vector3 target)
+    {
+        var player = playerCamera != null ? playerCamera.GetComponentInParent<PlayerController>() : null;
+        if (player == null)
+            return;
+
+        playerBody = player.transform;
+        looks = player.GetComponentsInChildren<MouseLook>();
+        lookWasEnabled = new bool[looks.Length];
+        for (int i = 0; i < looks.Length; i++)
+        {
+            lookWasEnabled[i] = looks[i].enabled;
+            looks[i].enabled = false;
+        }
+
+        focusTarget = target;
+        focusFrom = playerCamera.transform.rotation;
+        focusElapsed = 0f;
+        focusing = true;
+    }
+
+    // Runs after the other camera effects so the view really points at the bridge while the player keeps walking.
+    void LateUpdate()
+    {
+        if (!focusing)
+            return;
+
+        focusElapsed += Time.deltaTime;
+        Transform view = playerCamera.transform;
+        Vector3 direction = focusTarget - view.position;
+        if (direction.sqrMagnitude > .01f)
+        {
+            float t = Mathf.Clamp01(focusElapsed / focusTurnDuration);
+            Quaternion rotation = Quaternion.Slerp(focusFrom, Quaternion.LookRotation(direction), t * t * (3f - 2f * t));
+            playerBody.rotation = Quaternion.Euler(0f, rotation.eulerAngles.y, 0f);
+            view.rotation = rotation;
+        }
+
+        if (focusElapsed >= focusTurnDuration + focusHoldDuration)
+            EndFocus();
+    }
+
+    void EndFocus()
+    {
+        if (!focusing)
+            return;
+
+        focusing = false;
+        for (int i = 0; i < looks.Length; i++)
+        {
+            if (looks[i] == null)
+                continue;
+            looks[i].MatchCurrentRotation();
+            looks[i].enabled = lookWasEnabled[i];
+        }
+    }
+
+    void OnDisable()
+    {
+        EndFocus();
     }
 }

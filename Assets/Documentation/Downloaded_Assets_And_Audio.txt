@@ -277,7 +277,7 @@ PURPOSE: Candle extinguishing variation
 MODIFICATIONS: Trimmed 5.05-6.75 s, mono, fades, peak normalised
 
 ======================================================================
-DOWNLOADED BUT NOT IMPORTED (kept outside the project in C:\Claude\downloads)
+DOWNLOADED BUT NOT IMPORTED (kept outside the project)
 ======================================================================
 - WoodenChair_01 (Poly Haven, Jake Mobley, CC0) - https://polyhaven.com/a/WoodenChair_01
   Not used: an ornate gothic throne, wrong for an abandoned cabin.

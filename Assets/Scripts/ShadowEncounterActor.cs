@@ -16,11 +16,39 @@ public class ShadowEncounterActor : MonoBehaviour
     [Tooltip("Force the Animator into Hidden before Appear. Enable only for encounters that pop into view instead of materializing.")]
     public bool forceHiddenBeforeAppear = false;
 
+    Renderer[] visibleRenderers;
+    bool[] rendererEnabled;
+    ParticleSystem[] smoke;
+    float[] smokeRates;
+
+    void Awake()
+    {
+        RecordVisibleState();
+    }
+
+    // Called before the entity is first animated, so the values are the prefab's visible ones.
+    void RecordVisibleState()
+    {
+        if (visibleRenderers != null || entity == null)
+            return;
+
+        visibleRenderers = entity.GetComponentsInChildren<Renderer>(true);
+        rendererEnabled = new bool[visibleRenderers.Length];
+        for (int i = 0; i < visibleRenderers.Length; i++)
+            rendererEnabled[i] = visibleRenderers[i].enabled;
+
+        smoke = entity.GetComponentsInChildren<ParticleSystem>(true);
+        smokeRates = new float[smoke.Length];
+        for (int i = 0; i < smoke.Length; i++)
+            smokeRates[i] = smoke[i].emission.rateOverTimeMultiplier;
+    }
+
     public IEnumerator ActivateHidden()
     {
         if (entity == null)
             yield break;
 
+        RecordVisibleState();
         entity.gameObject.SetActive(true);
 
         Animator animator = entity.GetComponent<Animator>();
@@ -112,6 +140,31 @@ public class ShadowEncounterActor : MonoBehaviour
         yield return new WaitForSeconds(
             Mathf.Max(1.3f, disappearDuration)
         );
+    }
+
+    // The Hidden/Disappear clips disable the body renderer, stop the smoke emission and set the dissolve value, and
+    // the Animator keeps those as its defaults when the entity is activated again, so a later idle pose stayed
+    // invisible. Deactivate, then restore the values recorded before the first activation while it is inactive, so
+    // the next activation starts exactly like the first one.
+    public void Deactivate()
+    {
+        if (entity == null)
+            return;
+
+        entity.gameObject.SetActive(false);
+        RecordVisibleState();
+
+        for (int i = 0; i < visibleRenderers.Length; i++)
+        {
+            visibleRenderers[i].enabled = rendererEnabled[i];
+            visibleRenderers[i].SetPropertyBlock(null);
+        }
+
+        for (int i = 0; i < smoke.Length; i++)
+        {
+            var emission = smoke[i].emission;
+            emission.rateOverTimeMultiplier = smokeRates[i];
+        }
     }
 
     public void Face(Transform target)

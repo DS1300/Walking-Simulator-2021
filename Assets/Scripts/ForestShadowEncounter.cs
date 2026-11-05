@@ -34,6 +34,8 @@ public class ForestShadowEncounter : MonoBehaviour
     [Header("Visibility")]
     public float minimumDistance = 4f;
     public float maximumDistance = 38f;
+    [Tooltip("Position 1 (first spawn marker) only starts when the player is at most this close.")]
+    public float firstPositionTriggerDistance = 14f;
     public float gazeAngle = 25f;
     public float observationDuration = 1.5f;
     public float selectionInterval = .35f;
@@ -349,6 +351,9 @@ public class ForestShadowEncounter : MonoBehaviour
             return;
         }
 
+        if (index == 0 && distance > firstPositionTriggerDistance)
+            return;
+
         markerWait += Mathf.Max(.1f, selectionInterval);
 
         if (markerWait >=
@@ -432,7 +437,16 @@ public class ForestShadowEncounter : MonoBehaviour
 
         actor.Face(playerCamera.transform);
 
-        if (idle)
+        bool firstPosition = spawnMarkers != null && spawnMarkers.Length > 0 &&
+            marker == spawnMarkers[0];
+
+        if (firstPosition)
+        {
+            yield return actor.ActivateHidden();
+            actor.entity.ResetToIdle();
+            stingWatch = StartCoroutine(WatchSting(0f));
+        }
+        else if (idle)
         {
             yield return actor.ActivateHidden();
 
@@ -525,7 +539,7 @@ public class ForestShadowEncounter : MonoBehaviour
 
         yield return actor.Disappear(disappearSfx);
 
-        actor.entity.gameObject.SetActive(false);
+        actor.Deactivate();
 
         if (discovered)
             encounters++;

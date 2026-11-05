@@ -8,6 +8,9 @@ public class GrabRotate : MonoBehaviour
     public Transform Destination;
     public float RayLength = 3f;
     public float rotationSpeed = 10f;
+    [Tooltip("Releasing while the hold point swings faster than this (m/s, from turning the camera) throws the object.")]
+    public float throwThreshold = 2.5f;
+    public float maxThrowSpeed = 7f;
 
     private Camera playerCam;
     private Rigidbody grabbedobjects;
@@ -20,6 +23,8 @@ public class GrabRotate : MonoBehaviour
     private RigidbodyInterpolation oldInterpolation;
     private CollisionDetectionMode oldCollisionMode;
     private readonly List<Collider[]> ignoredCollisions = new List<Collider[]>();
+    private Vector3 handVelocity, lastHandOffset;
+    private bool trackingHand;
 
     // Read-only state used by the contextual tutorial.
     public bool IsHolding { get { return grabbedobjects != null; } }
@@ -47,7 +52,8 @@ public class GrabRotate : MonoBehaviour
         }
 
         if (grabbedobjects == null) { SetRotation(false); return; }
-        if (Input.GetMouseButtonUp(0)) { Release(); return; }
+        TrackHand();
+        if (Input.GetMouseButtonUp(0)) { Release(true); return; }
         SetRotation(Input.GetKey(KeyCode.R));
         if (rotating)
         {
@@ -91,7 +97,7 @@ public class GrabRotate : MonoBehaviour
     {
         if (grabbedobjects == null || Destination == null) return;
         Vector3 offset = Destination.position - grabbedobjects.position;
-        if (offset.sqrMagnitude > 16f) { Release(); return; }
+        if (offset.sqrMagnitude > 16f) { Release(false); return; }
         grabbedobjects.velocity = Vector3.ClampMagnitude(offset * 12f, 5f);
         Quaternion rotation = holdRotation * Quaternion.Inverse(grabbedobjects.rotation);
         float angle; Vector3 axis;
@@ -112,8 +118,20 @@ public class GrabRotate : MonoBehaviour
         rotating = value;
     }
 
-    void Release()
+    // Speed of the hold point around the player (camera swings), smoothed over a few frames.
+    void TrackHand()
     {
+        Vector3 offset = Destination.position - transform.position;
+        if (trackingHand && Time.deltaTime > 0f)
+            handVelocity = Vector3.Lerp(handVelocity, (offset - lastHandOffset) / Time.deltaTime, .5f);
+        lastHandOffset = offset;
+        trackingHand = true;
+    }
+
+    void Release(bool allowThrow)
+    {
+        bool thrown = allowThrow && grabbedobjects != null && handVelocity.magnitude >= throwThreshold;
+        trackingHand = false;
         SetRotation(false);
         foreach (var pair in ignoredCollisions)
             if (pair[0] != null && pair[1] != null) Physics.IgnoreCollision(pair[0], pair[1], false);
@@ -124,11 +142,22 @@ public class GrabRotate : MonoBehaviour
         grabbedobjects.angularDrag = oldAngularDrag;
         grabbedobjects.maxAngularVelocity = oldMaxAngularVelocity;
         grabbedobjects.interpolation = oldInterpolation;
-        grabbedobjects.collisionDetectionMode = oldCollisionMode;
-        grabbedobjects.velocity = Vector3.ClampMagnitude(grabbedobjects.velocity, 2f);
+        if (thrown)
+        {
+            // Thrown objects keep continuous collision so they do not pass through walls.
+            var controller = GetComponent<CharacterController>();
+            Vector3 carried = controller != null ? controller.velocity : Vector3.zero;
+            grabbedobjects.velocity = Vector3.ClampMagnitude(handVelocity + carried, maxThrowSpeed);
+        }
+        else
+        {
+            grabbedobjects.collisionDetectionMode = oldCollisionMode;
+            grabbedobjects.velocity = Vector3.ClampMagnitude(grabbedobjects.velocity, 2f);
+        }
         grabbedobjects.angularVelocity = Vector3.zero;
+        handVelocity = Vector3.zero;
         grabbedobjects = null;
     }
 
-    void OnDisable() { Release(); }
+    void OnDisable() { Release(false); }
 }
