@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3514408898506655992}
   - component: {fileID: 2367779053971291264}
   - component: {fileID: 4020419308599122374}
+  - component: {fileID: 6446975586661952382}
   m_Layer: 0
   m_Name: Rusted Spade
   m_TagString: Interact
@@ -129,3 +130,16 @@ MonoBehaviour:
   minimumVelocity: 1.1
   pickups: []
   pickupVolume: 0.45
+--- !u!114 &6446975586661952382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734683194221595464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f46750adeffb8441a7c2f7e368271bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  passThroughPlayer: 1

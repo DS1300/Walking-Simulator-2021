@@ -31,7 +31,7 @@ void CTIBillboardFragment_half (
 		    real alphaClip = InterleavedGradientNoise(float4(screenPos, ScreenPosRaw.zw), (real)0.0);
 			// real alphaClip = GenerateHashedRandomFloat( asuint((int2)screenPos.xy) );
 
-			real blend = BlendCv.x;     
+			blend = BlendCv.x;
 			blend = saturate( ((real)1.0 - blend - alphaClip) * (real)1000.0);
 		}
 
@@ -42,7 +42,7 @@ void CTIBillboardFragment_half (
 		sampleA.rgb += sampleB.rgb * (1.0 - blend);
 	
 		//n_sampleA = n_sampleA * blend + n_sampleB * (1.0 - blend); // Needs dithering!
-		n_sampleA = lerp(n_sampleA, n_sampleB, sampleB.aaaa);
+		n_sampleA = lerp(n_sampleB, n_sampleA, blend);
 
 		sampleA.a += sampleB.a;
 	}

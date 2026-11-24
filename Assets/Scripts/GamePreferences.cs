@@ -44,9 +44,7 @@ namespace WalkingSimulator.Presentation
 
         public static void SetQuality(int index)
         {
-            float existingLod = QualitySettings.lodBias;
             QualitySettings.SetQualityLevel(Mathf.Clamp(index, 0, QualitySettings.names.Length - 1), true);
-            QualitySettings.lodBias = existingLod;
             ApplyFrameLimit();
         }
 

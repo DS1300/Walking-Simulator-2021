@@ -103,7 +103,7 @@ half4 Frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target {
     UNITY_SETUP_INSTANCE_ID(i);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     #if defined(LOD_FADE_CROSSFADE)
-        LODDitheringTransition(i.positionCS.xyz,unity_LODFade.x);
+        LODDitheringTransition(i.positionCS.xy,unity_LODFade.x);
     #endif
     half3 albedo,normalTS; half alpha,smoothness,ao,thickness=0;
     #if defined(CTI_BILLBOARD)

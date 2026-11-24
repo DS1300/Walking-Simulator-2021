@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 6440552226548918143}
   - component: {fileID: 2586830656238961207}
   - component: {fileID: 7279018220272672769}
+  - component: {fileID: 603482291319095973}
   m_Layer: 0
   m_Name: Porcelain Horse Statuette
   m_TagString: Interact
@@ -130,3 +131,16 @@ MonoBehaviour:
   minimumVelocity: 1.1
   pickups: []
   pickupVolume: 0.45
+--- !u!114 &603482291319095973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7325718751328146252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f46750adeffb8441a7c2f7e368271bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  passThroughPlayer: 1

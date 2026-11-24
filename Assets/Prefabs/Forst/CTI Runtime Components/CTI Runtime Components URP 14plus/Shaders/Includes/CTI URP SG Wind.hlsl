@@ -226,11 +226,13 @@ void CTI_AnimateVertexSG_float(
     //  asset store
             // float lodfade = (pos.w > 0.5) ? 1 : 0;
     //  latest
+        #if defined(LOD_FADE_PERCENTAGE)
         if (unity_LODFade.x < 1.0)
         {
             float lodfade = (VertexColor.b > (1.0f / 255.0f * 126.0f) ) ? 1 : 0; // Make sure that the 1st vertex is taken into account
             o_positionOS.xyz *= 1.0 - unity_LODFade.x * lodfade;
         }
+        #endif
     
     //  Move point back to origin
         o_positionOS.xyz += pivot;

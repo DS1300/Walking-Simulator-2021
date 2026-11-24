@@ -66,9 +66,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Floats:
     - _AlphaLeak: 0.6
-    - _AmbientTranslucency: 1
+    - _AmbientTranslucency: 2
     - _BlendBB: 1
-    - _BlendBBDithering: 0
+    - _BlendBBDithering: 1
     - _BumpScale: 1
     - _Cutoff: 0.45
     - _EdgeFlutterInfluence: 0
@@ -78,7 +78,7 @@ Material:
     - _LeafTurbulence: 0.1
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Smoothness: 1
+    - _Smoothness: 0.68
     - _ThicknessRemap: 1
     - _TumbleFrequency: 0.6
     - _TumbleStrength: 0.012
@@ -87,7 +87,7 @@ Material:
     m_Colors:
     - _AdvancedEdgeBending: {r: 0.6, g: 1.3, b: 0, a: 0}
     - _BaseWindMultipliers: {r: 0.5, g: 2, b: 1, a: 0}
-    - _HueVariation: {r: 0, g: 0.9, b: 0.8255172, a: 0.1}
-    - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _Translucency: {r: 1, g: 2, b: 0, a: 0}
+    - _HueVariation: {r: 0, g: 0.9019608, b: 0.827451, a: 0.101960786}
+    - _SpecColor: {r: 0.19999993, g: 0.19999993, b: 0.19999993, a: 1}
+    - _Translucency: {r: 1.5, g: 2, b: 0.01, a: 0}
     - _WindMultipliers: {r: 0.5, g: 2, b: 1, a: 0}

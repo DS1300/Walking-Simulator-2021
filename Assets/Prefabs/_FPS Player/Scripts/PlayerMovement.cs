@@ -31,6 +31,8 @@ public class PlayerMovement : InterpolatedTransform
     private bool forceGravity;
     private float forceTime = 0;
     private float jumpPower;
+    private PickupMovementGuard pickupGuard;
+    private bool pickupSupport;
     UnityEvent onReset = new UnityEvent();
 
     public override void OnEnable()
@@ -42,6 +44,8 @@ public class PlayerMovement : InterpolatedTransform
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        pickupGuard = GetComponent<PickupMovementGuard>();
+        if (!pickupGuard) pickupGuard = gameObject.AddComponent<PickupMovementGuard>();
     }
 
     public void AddToReset(UnityAction call)
@@ -80,7 +84,7 @@ public class PlayerMovement : InterpolatedTransform
         {
             if(forceGravity)
                 moveDirection.y -= gravity * Time.deltaTime;
-            grounded = HasGroundSupport(controller.Move(moveDirection * Time.deltaTime));
+            grounded = HasGroundSupport(MoveController(moveDirection * Time.deltaTime));
         }
     }
 
@@ -103,6 +107,13 @@ public class PlayerMovement : InterpolatedTransform
             moveDirection = transform.TransformDirection(moveDirection) * speed;
             UpdateJump();
         }
+        else if (pickupSupport)
+        {
+            // A rejected prop contact must not trap the player with zero air control.
+            Vector3 escape = transform.TransformDirection(new Vector3(input.x, 0f, input.y)) * speed;
+            moveDirection.x = escape.x;
+            moveDirection.z = escape.z;
+        }
         else
         {
             Vector3 adjust = new Vector3(input.x, 0, input.y);
@@ -116,7 +127,7 @@ public class PlayerMovement : InterpolatedTransform
         // Apply gravity
         moveDirection.y -= gravity * Time.deltaTime;
         // Move the controller, and set grounded true or false depending on whether we're standing on something
-        grounded = HasGroundSupport(controller.Move(moveDirection * Time.deltaTime)); 
+        grounded = HasGroundSupport(MoveController(moveDirection * Time.deltaTime)); 
     }
 
     public void Move(Vector3 direction, float speed, float appliedGravity)
@@ -136,7 +147,7 @@ public class PlayerMovement : InterpolatedTransform
 
         UpdateJump();
 
-        grounded = HasGroundSupport(controller.Move(moveDirection * Time.deltaTime));
+        grounded = HasGroundSupport(MoveController(moveDirection * Time.deltaTime));
     }
 
     public void Move(Vector3 direction, float speed, float appliedGravity, float setY)
@@ -157,7 +168,7 @@ public class PlayerMovement : InterpolatedTransform
 
         UpdateJump();
 
-        grounded = HasGroundSupport(controller.Move(moveDirection * Time.deltaTime));
+        grounded = HasGroundSupport(MoveController(moveDirection * Time.deltaTime));
     }
 
     public void Jump(Vector3 dir, float mult)
@@ -191,9 +202,15 @@ public class PlayerMovement : InterpolatedTransform
         moveDirection = direction * speed;
     }
 
+    CollisionFlags MoveController(Vector3 movement)
+    {
+        pickupSupport = false;
+        return pickupGuard && pickupGuard.enabled ? pickupGuard.Move(movement) : controller.Move(movement);
+    }
+
     bool HasGroundSupport(CollisionFlags flags)
     {
-        if ((flags & CollisionFlags.Below) != 0)
+        if ((flags & CollisionFlags.Below) != 0 && !pickupSupport)
             return true;
         if (controller == null || !controller.enabled || moveDirection.y > 0f)
             return false;
@@ -204,10 +221,11 @@ public class PlayerMovement : InterpolatedTransform
         RaycastHit groundHit;
         return Physics.SphereCast(bounds.center, radius, Vector3.down, out groundHit,
             distance, ~0, QueryTriggerInteraction.Ignore) &&
-            groundHit.collider != controller && groundHit.normal.y > .25f;
+            groundHit.collider != controller && !PickupMovementGuard.IsPickup(groundHit.collider) && groundHit.normal.y > .25f;
     }
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
         contactPoint = hit.point;
+        if (hit.normal.y > .25f && PickupMovementGuard.IsPickup(hit.collider)) pickupSupport = true;
     }
 }

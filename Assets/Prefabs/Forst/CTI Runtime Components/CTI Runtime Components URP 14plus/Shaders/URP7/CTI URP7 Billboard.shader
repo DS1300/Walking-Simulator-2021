@@ -43,7 +43,7 @@ Shader "CTI/URP7/Billboard"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
-            #pragma instancing_options assumeuniformscaling
+            #pragma instancing_options assumeuniformscaling lodfade
             #pragma multi_compile _ LOD_FADE_CROSSFADE LOD_FADE_PERCENTAGE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
@@ -66,7 +66,7 @@ Shader "CTI/URP7/Billboard"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
-            #pragma instancing_options assumeuniformscaling
+            #pragma instancing_options assumeuniformscaling lodfade
             #pragma multi_compile _ LOD_FADE_CROSSFADE LOD_FADE_PERCENTAGE
             #define CTI_BILLBOARD 1
             #define CTI_SHADOW 1
@@ -84,7 +84,7 @@ Shader "CTI/URP7/Billboard"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
-            #pragma instancing_options assumeuniformscaling
+            #pragma instancing_options assumeuniformscaling lodfade
             #pragma multi_compile _ LOD_FADE_CROSSFADE LOD_FADE_PERCENTAGE
             #define CTI_BILLBOARD 1
             #define CTI_DEPTH 1

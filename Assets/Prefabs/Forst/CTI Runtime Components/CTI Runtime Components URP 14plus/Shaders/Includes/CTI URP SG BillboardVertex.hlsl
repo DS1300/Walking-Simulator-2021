@@ -9,10 +9,13 @@
 // CBUFFER_END
 
 CBUFFER_START(UnityBillboardPerBatch)
-	float3 unity_BillboardSize;
+	float4 unity_BillboardInfo;
+	float4 unity_BillboardSize;
+	float4 unity_BillboardImageTexCoords[16];
 CBUFFER_END
 	
 	float4 _CTI_SRP_Wind;
+	float3 _CTI_WindPositionOffset;
 	float _CTI_SRP_Turbulence;
 
 #if defined(_PARALLAXMAP)
@@ -53,7 +56,9 @@ void CTI_BillboardVert_float (
 
 //	Store Color Variation
 	//float3 TreeWorldPos = abs(positionWS.xyz * 0.125f);
-	o_cv.y = saturate((frac(positionWS.x + positionWS.y + positionWS.z) + frac((positionWS.x + positionWS.y + positionWS.z) * 3.3)) * 0.5);
+	float3 variationPosition = positionWS + _CTI_WindPositionOffset;
+	float variationSeed = variationPosition.x + variationPosition.y + variationPosition.z;
+	o_cv.y = saturate((frac(variationSeed) + frac(variationSeed * 3.3)) * 0.5);
 
 // 	////////////////////////////////////
 //	Set vertex position
@@ -136,7 +141,7 @@ void CTI_BillboardVert_float (
 		o_uv.zw = column_row + texcoord.xy * float2(0.25, 0.5);
 
 	//	Set Blend value
-		o_cv.x = (percentage < 0.5) ? (percentage * 2.0) : (1.0 - percentage * 2.0);
+		o_cv.x = min(percentage, 1.0 - percentage);
 		//o_cv.x = smoothstep (0, 1, o_cv.x); // Nope
 	}
 

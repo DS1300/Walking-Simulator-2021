@@ -294,7 +294,7 @@ DOWNLOADED BUT NOT IMPORTED (kept outside the project)
 ======================================================================
 SUMMARY
 ======================================================================
-Total audio files downloaded: 15 (11 used, 4 not imported). 17 edited clips imported into Unity.
+Total audio files downloaded: 18 (14 used, 4 not imported). 20 edited clips imported into Unity.
 Total 3D models downloaded: 10 (8 used, 2 not in the project).
 Total textures downloaded: 30 (3 per model: diffuse, OpenGL normal, ARM). 24 used, converted into 8 albedo,
   8 normal and 8 MetallicSmoothness maps.
@@ -303,6 +303,23 @@ Existing assets reused without downloading:
 - Wooden Barrel Impact 1-7.ogg (Assets/Audio/SFX/Impacts) for the Wooden Chest Crate and Wooden Pail.
 - Resources/Audio/metalImpact.wav for the Rusted Spade, Metal Toolbox, CameraModel impacts and the Crown.
 - Resources/Audio/paperOpen.wav as the Newspaper pickup sound.
+- Glass break sounds for the breakable whisky bottles (BreakableProp), all CC0 from freesound.org, trimmed and
+  peak-matched to -1 dBFS, imported as Assets/Audio/SFX/Impacts/Glass Bottle Break 1-3.wav:
+    1 = 212698 "Breaking a glass bottle" by dasebr
+    2 = 273647 "Glass Bottle Shatter.wav" by qyxs
+    3 = 407431 "bottle break.wav" by DeezSoundzTho
+- Cabin window grime: "Surface Imperfections 003" from ambientCG (CC0, 1K-JPG). Color and Opacity maps merged into
+  Assets/Texture Maps/ambientCG/Window Grime.png (dusty tint, alpha from the opacity map) and used as the base map
+  of Assets/Texture Maps/Materials/Glass.mat, which covers all cabin windows.
+- Crypt paintings at the graveyard entrance, public domain scans from Wikimedia Commons, in
+  Assets/Texture Maps/Paintings:
+    "Death and the Gravedigger" by Carlos Schwabe (1895), File:Death_and_the_Gravedigger_-_C._Schwabe.jpg
+    "Self-Portrait with Death as a Fiddler" by Arnold Boecklin (1872),
+    File:Arnold_Böcklin_-_Self-Portrait_with_Death_as_a_Fiddler_-_WGA3033.jpg
+- Crypt door carvings: public domain silhouettes from openclipart.org (all Openclipart art is public domain),
+  turned into carved-stone normal and occlusion maps in Assets/Texture Maps/Crypt Doors:
+    308039 "Medieval Angel Silhouette", 267353 "Angel Offering Silhouette",
+    240449 "Floral Flourish Silhouette Design", 281797 "Corner Ornament"
 - Existing PickupImpactAudio, GrabRotate, SfxAudioSource, LowerSpikes and CandleExtinguishSequence systems.
 - The three existing cabin chairs (polySurface28 in Cabin, Cabin (1), Cabin (2)) were made pickable, reusing the
   Wooden Barrel Impact clips. All pickable objects are grouped under the scene root "Pickup Objects".
@@ -314,6 +331,5 @@ Planned assets not obtained, and why:
 - Teddy bear: no free model with a clear license was found; replaced by the Dirty Child Ball (user decision).
 - Rusty metal bucket: no free model found; replaced by the Wooden Pail.
 - Padlock material: the scene has no padlock objects, so this item was skipped (user decision).
-- Glass impact sound for the whisky bottles: not downloaded; the bottles keep their current behaviour.
 
 No asset with an unverified source, author or license was imported.

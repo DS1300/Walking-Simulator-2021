@@ -118,7 +118,7 @@ BillboardRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1301127155260102}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -194,24 +194,20 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1364922359172550}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 3.9011207, z: 0}
-  m_Size: 8.227437
-  m_FadeMode: 2
+  m_LocalReferencePoint: {x: -0.06847501, y: 3.9011197, z: -0.10027766}
+  m_Size: 8.227435
+  m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.7567765
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.45
+    fadeTransitionWidth: 0.35
     renderers:
     - renderer: {fileID: 23713938712392732}
-  - screenRelativeHeight: 0.15
+  - screenRelativeHeight: 0.02
     fadeTransitionWidth: 0.1
     renderers:
     - renderer: {fileID: 23968705409988316}
-  - screenRelativeHeight: 0.02
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 227092337440914680}
   m_Enabled: 1
 --- !u!136 &136614995598757014
 CapsuleCollider:
