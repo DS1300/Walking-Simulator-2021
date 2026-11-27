@@ -48,12 +48,12 @@ public class PlayerInput : MonoBehaviour
 
     public bool crouch
     {
-        get { return Input.GetKeyDown(KeyCode.C); }
+        get { return Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl); }
     }
 
     public bool crouching
     {
-        get { return Input.GetKey(KeyCode.C); }
+        get { return Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl); }
     }
 
     public KeyCode interactKey

@@ -4,6 +4,8 @@ using UnityEngine;
 public class CabinShadowEncounter : MonoBehaviour
 {
     [Header("Scene")]
+    [Tooltip("Stops added to the darkened encounter look (the cabin is very dark at night).")]
+    public float presenceExposureLift = .2f;
     public Notes journal;
     public GameObject cabinNote;
     public ShadowEncounterActor actor;
@@ -55,7 +57,7 @@ public class CabinShadowEncounter : MonoBehaviour
         if (candles != null) candles.Play();
         if (guidedLook) yield return view.LookAt(actor.lookTarget, cameraTurnDuration);
         Coroutine discovery = StartCoroutine(DiscoverySting());
-        ShadowPresenceEffect.Begin(this);
+        ShadowPresenceEffect.Begin(this, presenceExposureLift);
         yield return actor.Appear(appearSfx, actor.appearDuration);
         yield return new WaitForSeconds(idleHold);
         yield return actor.HeadTilt(headTiltSfx, headTiltHold);

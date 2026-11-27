@@ -19,6 +19,7 @@ public class CrosshairGUI : MonoBehaviour
     private Ray playerAim;
     private Camera playerCam;
     private TowerShadowEncounter towerEncounter;
+    private GrabRotate grab;
 
     void Update()
     {
@@ -124,6 +125,7 @@ public class CrosshairGUI : MonoBehaviour
     void Awake()
     {
         towerEncounter = FindObjectOfType<TowerShadowEncounter>();
+        grab = FindObjectOfType<GrabRotate>();
         if (m_DefaultReticle)
         {
             m_crosshairRect = new Rect((Screen.width - m_crosshairTexture.width) / 2,
@@ -146,6 +148,8 @@ public class CrosshairGUI : MonoBehaviour
     {
         if (Time.timeScale == 0f || ShadowEncounterView.InUse ||
             (towerEncounter != null && towerEncounter.ControlsCamera)) return;
+        // No crosshair while an object is held: it would only cover the object.
+        if (grab != null && grab.IsHolding) return;
         m_crosshairRect.x = (Screen.width - m_crosshairRect.width) / 2;
         m_crosshairRect.y = (Screen.height - m_crosshairRect.height) / 2;
         if (locked && m_lockTexture != null)

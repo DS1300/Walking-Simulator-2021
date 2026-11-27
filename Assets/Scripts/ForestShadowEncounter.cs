@@ -5,6 +5,8 @@ using UnityEngine;
 public class ForestShadowEncounter : MonoBehaviour
 {
     [Header("Scene")]
+    [Tooltip("Stops added to the darkened encounter look (the forest is very dark at night).")]
+    public float presenceExposureLift = .2f;
     public Camera playerCamera;
     public Notes journal;
     public BoxCollider forestTrigger;
@@ -400,7 +402,7 @@ public class ForestShadowEncounter : MonoBehaviour
             if (Available() && Observed())
             {
                 actor.sounds.PlaySting(CurrentSting());
-                ShadowPresenceEffect.Begin(this);
+                ShadowPresenceEffect.Begin(this, presenceExposureLift);
                 discovered = true;
                 yield break;
             }

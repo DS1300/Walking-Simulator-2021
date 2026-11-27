@@ -21,24 +21,32 @@ public class ShadowPresenceEffect : MonoBehaviour
     [Min(.01f)] public float pulseDuration = .35f;
 
     static readonly List<Object> owners = new List<Object>();
+    static readonly Dictionary<Object, float> exposureLifts = new Dictionary<Object, float>();
 
     Volume volume;
     LensDistortion lens;
     MotionBlur motionBlur;
+    ColorAdjustments presenceColor;
+    float baseExposure;
+    float exposureLift;
 
     float blend;
     float pulseTime = -1f;
     bool wasPresent;
 
-    public static void Begin(Object owner)
+    // exposureLift (stops) brightens the darkened look for encounters in places that are already very dark.
+    public static void Begin(Object owner, float exposureLift = 0f)
     {
-        if (owner != null && !owners.Contains(owner))
+        if (owner == null) return;
+        if (!owners.Contains(owner))
             owners.Add(owner);
+        exposureLifts[owner] = exposureLift;
     }
 
     public static void End(Object owner)
     {
         owners.Remove(owner);
+        exposureLifts.Remove(owner);
     }
 
     static bool ReducedMotion
@@ -50,6 +58,9 @@ public class ShadowPresenceEffect : MonoBehaviour
     {
         volume = GetComponent<Volume>();
         volume.weight = 0f;
+        // Runtime copy of the presence profile, so the asset keeps its own exposure.
+        if (volume.profile.TryGet(out presenceColor))
+            baseExposure = presenceColor.postExposure.value;
 
         if (globalVolume != null)
         {
@@ -63,6 +74,7 @@ public class ShadowPresenceEffect : MonoBehaviour
     void OnDestroy()
     {
         owners.Clear();
+        exposureLifts.Clear();
     }
 
     void Update()
@@ -74,6 +86,20 @@ public class ShadowPresenceEffect : MonoBehaviour
 
         bool present = owners.Count > 0;
         bool reduced = ReducedMotion;
+
+        // The lift is kept while fading out, so the image does not dip when the encounter ends.
+        if (present)
+        {
+            exposureLift = 0f;
+            foreach (var owner in owners)
+            {
+                float lift;
+                if (exposureLifts.TryGetValue(owner, out lift))
+                    exposureLift = Mathf.Max(exposureLift, lift);
+            }
+        }
+        if (presenceColor != null)
+            presenceColor.postExposure.value = baseExposure + exposureLift;
 
         if (motionBlur != null)
             motionBlur.active = !reduced;

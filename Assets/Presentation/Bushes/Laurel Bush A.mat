@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 6
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Laurel Bush A
+  m_Shader: {fileID: 4800000, guid: 5badb87efc247e242a389c08ea159587, type: 3}
+  m_ShaderKeywords: 
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: c5ef4e384f63c8945bb672db996d08b9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Floats:
+    - _Cutoff: 0.5
+    - _Dryness: 0
+    - _Translucency: 0.25
+    - _WindSpeed: 0.9
+    - _WindStrength: 0.025
+    m_Colors:
+    - _BaseColor: {r: 0.46, g: 0.56, b: 0.42, a: 1}
+    - _DryColor: {r: 0.72, g: 0.62, b: 0.41999996, a: 1}
+    - _WindDirection: {r: 1, g: 0, b: 0.35, a: 0}

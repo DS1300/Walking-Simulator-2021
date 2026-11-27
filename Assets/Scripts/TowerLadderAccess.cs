@@ -7,6 +7,8 @@ public class TowerLadderAccess : MonoBehaviour
     public Transform upperLanding;
     public float contactTolerance = .2f;
     public float alignmentSpeed = 2f;
+    [Tooltip("Turn the player to face this ladder while on it (descending is then done backwards).")]
+    public bool faceLadder = true;
 
     public Vector3 Outward { get { return ladder.transform.forward; } }
 

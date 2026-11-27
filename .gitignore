@@ -29,3 +29,11 @@
 /Assets/Prefabs/3D StudentsAssets/Cabin/wood_planks_thjwbdoaw/thjwbdoaw_8K_Normal.jpg
 /Assets/Prefabs/3D StudentsAssets/Tombstone/concrete_rough_ulmmbiuo/ulmmbiuo_8K_Displacement.exr
 /Assets/Prefabs/3D StudentsAssets/Tower/Ladder/wood_plank_ui2leaxlw/ui2leaxlw_8K_Displacement.exr
+
+# Oversized unused car pack sources (over GitHub's 100 MB limit, no LFS)
+/Assets/RetroCartoonCarsPack1/Textures/Carrier/CARRIER_4096.psd
+/Assets/RetroCartoonCarsPack1/Textures/Carrier/CARRIER_4096.psd.meta
+/Assets/RetroCartoonCarsPack1/Textures/Cicada/CICADA_4096.psd
+/Assets/RetroCartoonCarsPack1/Textures/Cicada/CICADA_4096.psd.meta
+/Assets/RetroCartoonCarsPack1/Textures/Cruiser/CRUISER_4096.psd
+/Assets/RetroCartoonCarsPack1/Textures/Cruiser/CRUISER_4096.psd.meta

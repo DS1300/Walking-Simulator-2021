@@ -11,9 +11,40 @@ public class LadderMovement : MovementType
     TowerLadderAccess activeLadder;
     bool enteringFromTop;
     bool steppingOff;
+    bool invertClimb;
     float nextAttach;
     Vector3 ladderNormal = Vector3.zero;
     Vector3 lastTouch = Vector3.zero;
+    [Tooltip("Degrees per second the player turns to face a tower ladder, so descending is done backwards.")]
+    public float faceLadderSpeed = 300f;
+    [Tooltip("How far the player can look left or right while on a tower ladder.")]
+    public float ladderLookLimit = 70f;
+    MouseLook yawLook;
+    bool facingLadder;
+
+    public override void Start()
+    {
+        base.Start();
+        foreach (var look in transform.root.GetComponentsInChildren<MouseLook>(true))
+            if (look.axes == MouseLook.RotationAxes.MouseX) yawLook = look;
+    }
+
+    // Runs after MouseLook: turns the player to face the ladder, then lets them look around within ladderLookLimit.
+    void LateUpdate()
+    {
+        if (activeLadder == null || !activeLadder.faceLadder || player.status != Status.climbingLadder || yawLook == null) return;
+        Transform body = yawLook.transform;
+        Vector3 toLadder = -activeLadder.Outward;
+        float angle = Vector3.SignedAngle(toLadder, Vector3.ProjectOnPlane(body.forward, Vector3.up), Vector3.up);
+        if (!facingLadder && Mathf.Abs(angle) < 1f) facingLadder = true;
+        float limit = facingLadder ? ladderLookLimit : 0f;
+        if (Mathf.Abs(angle) <= limit + .01f) return;
+        float target = Mathf.Sign(angle) * limit;
+        float next = Mathf.MoveTowards(angle, target, faceLadderSpeed * Time.deltaTime);
+        if (Mathf.Abs(next - target) < .01f) facingLadder = true;
+        body.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(next, Vector3.up) * toLadder, Vector3.up);
+        yawLook.MatchCurrentRotation();
+    }
 
     public override void Movement()
     {
@@ -59,12 +90,18 @@ public class LadderMovement : MovementType
             {
                 if (access == null || !access.enabled) continue;
                 Vector3 center = movement.controller.bounds.center;
-                bool descend = playerInput.input.y < -.02f && access.AtEntry(center);
+                // Walking toward the edge in any facing (forward while facing out, or backing up) starts the descent.
+                Vector3 walk = transform.TransformDirection(new Vector3(playerInput.input.x, 0f, playerInput.input.y));
+                bool towardEdge = playerInput.input.y < -.02f || Vector3.Dot(Vector3.ProjectOnPlane(walk, Vector3.up), access.Outward) > .3f;
+                bool descend = towardEdge && access.AtEntry(center);
                 bool ascend = playerInput.input.y > .02f && access.NearFace(center, player.info.radius) &&
                     Vector3.Dot(transform.forward, -access.Outward) > .4f;
                 if (!descend && !ascend) continue;
                 activeLadder = access;
                 enteringFromTop = descend;
+                facingLadder = !descend;
+                // Entered with W while facing out: W keeps meaning down until the keys are released.
+                invertClimb = descend && playerInput.input.y > .02f;
                 steppingOff = false;
                 ladderNormal = -access.Outward;
                 player.ChangeStatus(changeTo, IK);
@@ -96,6 +133,11 @@ public class LadderMovement : MovementType
     {
         if (PauseMenu.paused || Time.timeScale <= 0f) return;
         Vector2 input = playerInput.input;
+        if (invertClimb)
+        {
+            if (input.magnitude < .02f) invertClimb = false;
+            else input.y = -Mathf.Abs(input.y);
+        }
         Bounds body = movement.controller.bounds;
         if (playerInput.Jump())
         {
@@ -149,7 +191,10 @@ public class LadderMovement : MovementType
         Vector3 outward = activeLadder.Outward;
         Vector3 up = Vector3.ProjectOnPlane(Vector3.up, outward).normalized;
         Vector3 side = Vector3.Cross(Vector3.up, -outward).normalized;
-        Vector3 move = up * (input.y * movement.walkSpeed) + side * input.x;
+        // No sideways input: keep the player centered on the ladder.
+        float lateral = Vector3.Dot(activeLadder.FacePoint(body.center) - body.center, side);
+        Vector3 move = up * (input.y * movement.walkSpeed) +
+            side * Mathf.Clamp(lateral / Time.fixedDeltaTime, -activeLadder.alignmentSpeed, activeLadder.alignmentSpeed);
         float gap = Vector3.Dot(body.center - activeLadder.FacePoint(body.center), outward);
         float correction = Mathf.Clamp((player.info.radius + .06f - gap) / Time.fixedDeltaTime,
             -activeLadder.alignmentSpeed, activeLadder.alignmentSpeed);

@@ -120,6 +120,9 @@ public class CandleExtinguishSequence : MonoBehaviour
 
     IEnumerator FadeLight(Light candleLight)
     {
+        // The flicker would keep resetting the intensity, so it stops first.
+        var flicker = candleLight.GetComponent<FlickeringLight>();
+        if (flicker != null) flicker.enabled = false;
         float start = candleLight.intensity;
 
         for (float t = 0f; t < lightFadeDuration; t += Time.deltaTime)

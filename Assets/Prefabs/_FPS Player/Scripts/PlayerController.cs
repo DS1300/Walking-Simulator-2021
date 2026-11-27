@@ -13,6 +13,8 @@ public class PlayerController : MonoBehaviour
     public Status status;
     public LayerMask collisionLayer; //Default
     public float crouchHeight = 1f;
+    [Tooltip("Lifts the camera while crouching (camera only, the collider is unchanged).")]
+    public float crouchCameraRaise = 0.45f;
     public PlayerInfo info;
     [SerializeField]
     private float sprintTime = 6f;
@@ -178,7 +180,8 @@ public class PlayerController : MonoBehaviour
             lean.x = getWallrunDir();
         if (status == Status.sliding)
             lean.y = -1;
-        else if (status == Status.climbingLedge || status == Status.vaulting)
+        // Vaulting has its own head motion (VaultCameraMotion) instead of the fixed forward lean.
+        else if (status == Status.climbingLedge)
             lean.y = 1;
         animateLean.SetLean(lean);
     }
@@ -190,6 +193,8 @@ public class PlayerController : MonoBehaviour
         float level = 0f;
         if(status == Status.crouching || status == Status.sliding || status == Status.vaulting || status == Status.climbingLedge || status == Status.underwaterSwimming)
             level = crouchCamAdjust;
+        if (status == Status.crouching)
+            level += crouchCameraRaise;
         animateCamLevel.UpdateLevel(level);
     }
 
@@ -258,12 +263,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!movement.grounded || (int)status > 2) return;
 
-        if (playerInput.run)
-        {
-            Uncrouch();
-            return;
-        }
-
+        // Shift no longer stands the player up: only the crouch key (C or Ctrl) toggles it.
         if (playerInput.crouch)
         {
             if (status != Status.crouching)

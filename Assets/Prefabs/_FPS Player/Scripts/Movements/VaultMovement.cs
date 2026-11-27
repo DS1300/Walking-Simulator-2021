@@ -7,6 +7,9 @@ public class VaultMovement : MovementType
 {
     [SerializeField]
     private LayerMask vaultLayer;
+    [SerializeField]
+    [Tooltip("Speed over the obstacle (m/s). The run speed made the vault look rushed.")]
+    private float vaultSpeed = 5.5f;
 
     Vector3 vaultOver;
     Vector3 vaultDir;
@@ -45,7 +48,7 @@ public class VaultMovement : MovementType
             player.ChangeStatus(Status.walking);
         }
 
-        movement.Move(move, movement.runSpeed, 0f);
+        movement.Move(move, vaultSpeed, 0f);
     }
 
     public override void Check(bool canInteract)

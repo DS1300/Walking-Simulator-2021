@@ -320,6 +320,40 @@ Existing assets reused without downloading:
   turned into carved-stone normal and occlusion maps in Assets/Texture Maps/Crypt Doors:
     308039 "Medieval Angel Silhouette", 267353 "Angel Offering Silhouette",
     240449 "Floral Flourish Silhouette Design", 281797 "Corner Ornament"
+- "Grass Flowers Pack Free" by ALP, Unity Asset Store (free),
+  https://assetstore.unity.com/packages/2d/textures-materials/nature/grass-flowers-pack-free-138810,
+  license: Unity Asset Store EULA (Standard). Imported to Assets/Prefabs/ALP_Assets (textures, demo scene only).
+  grassFlower07, grassFlower10 and grass01 are used as wind-swaying crossed cards (Assets/Presentation/Wild Flowers,
+  shader Assets/Presentation/Shaders/Wild Flower Sway.shader) that replace the blue LPW flowers near the crypts.
+- "Retro Cartoon Cars", Unity Asset Store, https://assetstore.unity.com/packages/3d/vehicles/land/retro-cartoon-cars-66876,
+  license: Unity Asset Store EULA (Standard). Imported to Assets/RetroCartoonCarsPack1. The CRUISER (HI model, police lamps
+  hidden) replaces the sci-fi car in the Main Menu and The Game; its materials were converted to URP Lit and
+  CRUISER_4096_Rusted.png was made by compositing the PSD's hidden rust layers onto the green paint.
+- Leaf scans from ambientCG (CC0 1.0, https://docs.ambientcg.com/license):
+    LeafSet019 https://ambientcg.com/view?id=LeafSet019 (conifer twigs), LeafSet022 https://ambientcg.com/view?id=LeafSet022 (leaves).
+  Only the 1K Color and Opacity maps were used (kept outside the project in C:/Claude/downloads/ambientcg-leafsets);
+  they were composed into the bush card textures in Assets/Presentation/Bushes (Yew Bush A/B, Laurel Bush A/B).
+- Cabin floor planks: "WoodFloor041" from ambientCG (CC0 1.0, https://ambientcg.com/view?id=WoodFloor041), 4K-JPG,
+  downloaded 2026-11-25, Defender scan clean, zip SHA-256 61CD3DF0D3724BAEC24D820CEC39273ED96E664846C26F1731533135EDBDB254
+  (zip kept outside the project in C:/Claude/tmp/downloads/WoodFloor041). Color, NormalGL and AmbientOcclusion maps are in
+  Assets/Presentation/Cabin Floor and used by "Cabin Floor Planks.mat" on a clean-UV quad over each cabin floor.
+- Tower door lanterns: "Wooden Lantern 01" by James Ray Cock from Poly Haven (CC0 1.0,
+  https://polyhaven.com/a/wooden_lantern_01), FBX 1K, downloaded 2026-11-25, Defender scan clean (originals kept in
+  C:/Claude/downloads/wooden_lantern_01). EXR maps converted in Blender 5.1 to PNG (normal, URP metallic+smoothness).
+  Assets/Presentation/Lanterns: "Tower Door Lantern.prefab" (iron wall bracket from cubes, flickering point light),
+  two instances in "Graveyard 1/Tower Door Lanterns" beside the castle tower door.
+- Old football: "Dirty Football" by Rohit Seervi from Poly Haven (CC0 1.0, https://polyhaven.com/a/dirty_football),
+  FBX 1K (LOD1 kept), downloaded 2026-11-26, Defender scan clean (originals in C:/Claude/downloads/dirty_football).
+  Assets/Presentation/Old Football. Replaces the mesh of "Dirty Child Ball.prefab" (the ball dropped after A Mother's Grief).
+- Flower pickups: "Flower Gazania" (James Ray Cock, Jenelle van Heerden, https://polyhaven.com/a/flower_gazania) and
+  "Planter Pot Clay" (Amal Kumar, https://polyhaven.com/a/planter_pot_clay) from Poly Haven (CC0 1.0), FBX 1K,
+  downloaded 2026-11-26, Defender scan clean (originals in C:/Claude/downloads). Combined in Blender 5.1 into
+  "Flower Bouquet" (with a paper wrap, stems and twine) and "Potted Flowers" (with a soil disc). Assets/Presentation/Flowers.
+  Bouquets in the open coffins and on the crypt coffins, potted flowers in the cabins, under "Pickup Objects/Flower Pickups".
+- Tool shed painting: "The Sower" by Jean-Francois Millet (1850), public domain scan from Wikimedia Commons,
+  File:Jean-Francois_Millet_-_The_Sower_-_Google_Art_Project.jpg (1280 px thumbnail), downloaded 2026-11-26,
+  Defender scan clean. Assets/Texture Maps/Paintings/The Sower.jpg on "Graveyard 1/Painting Frame (1)" in the tool shed.
+- Gold Cross pickup: modelled in Blender 5.1 for this project (no download). Assets/Presentation/Gold Cross.
 - Existing PickupImpactAudio, GrabRotate, SfxAudioSource, LowerSpikes and CandleExtinguishSequence systems.
 - The three existing cabin chairs (polySurface28 in Cabin, Cabin (1), Cabin (2)) were made pickable, reusing the
   Wooden Barrel Impact clips. All pickable objects are grouped under the scene root "Pickup Objects".
@@ -333,3 +367,32 @@ Planned assets not obtained, and why:
 - Padlock material: the scene has no padlock objects, so this item was skipped (user decision).
 
 No asset with an unverified source, author or license was imported.
+
+Added 2026-11-26 (skull and bones pickups):
+- Skull: "Skull" (ScatteringSkull) by Vladimir Petkovic, Khronos glTF-Sample-Assets,
+  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull - CC0 1.0 (per metadata.json).
+  Downloaded as GLB (8.96 MB), Windows Defender scan: no threats. Converted in Blender 5.1 to
+  Assets/Presentation/Bones/Skull.fbx (decimated 188k -> 12k tris, scaled to 20 cm) with its AO-thickness map
+  used as the base map of Skull.mat.
+- Femur and Arm Bone: modeled for this project in Blender 5.1 (skin modifier), with a generated "Old Bone Albedo"
+  texture. No third-party content.
+- Pickup prefabs: Assets/Prefabs/Pick Up Objects/Skull, Femur, Arm Bone (set up like Concrete Cat Statuette).
+
+Added 2026-11-26 (river bank rocks):
+- "Rock Moss Set 01" and "Rock Moss Set 02", Poly Haven (pine_forest collection), https://polyhaven.com/a/rock_moss_set_01
+  and https://polyhaven.com/a/rock_moss_set_02 - CC0. Downloaded through the Poly Haven API as 1k glTF (about 1.9 MB
+  each), Windows Defender scan: no threats. Split in Blender 5.1 into 13 rocks, decimated to about 1500 tris each:
+  Assets/Presentation/River Rocks/River Rock 01A-01F, 02A-02G.fbx with the 1k diffuse and normal maps.
+
+Added 2026-11-27 (cobwebs and new pickups, nothing downloaded):
+- Cobwebs: no free corner cobweb with a clear license was found online (OpenGameArt CC0 webs are round 2D webs; others
+  have unclear or non-CC0 licenses), so the three alpha textures Assets/Presentation/Cobwebs/Cobweb 01-03.png were
+  generated for this project with a Python script (Pillow). Prefabs in Assets/Prefabs/Cobwebs (alpha-clipped quads),
+  placed under Atmosphere/Cobwebs in a few top corners of crypts, cabins and the chapel.
+- Hand Lantern, Rib Cage, Diamond Necklace: modeled for this project in Blender 5.1 (Assets/Presentation/Hand Lantern,
+  Assets/Presentation/Bones/Rib Cage.fbx, Assets/Presentation/Diamond Necklace). Rib Cage uses the existing Old Bone
+  material, the lantern candle the existing Crypt Candle Wax material. No third-party content.
+- Pickup prefabs: Assets/Prefabs/Pick Up Objects/Hand Lantern, Rib Cage, Diamond Necklace (not placed in the scene).
+  The lantern light is Realtime and Important (ForcePixel), flickered by the existing FlickeringLight script.
+- Sitting Skeleton (tower top) and Menu Driver (menu car): modeled for this project in Blender 5.1; the skeleton reuses
+  the project's CC0 Skull mesh and the generated rib cage. No third-party content.

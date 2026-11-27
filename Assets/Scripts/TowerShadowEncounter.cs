@@ -7,6 +7,8 @@ using ShadowEntity;
 public class TowerShadowEncounter : MonoBehaviour
 {
     [Header("Existing scene references")]
+    [Tooltip("Stops added to the darkened encounter look (the tower area is very dark at night).")]
+    public float presenceExposureLift = .2f;
     public Key2 towerKey;
     public BoxCollider unlockedDoor;
     public PlayerController player;
@@ -319,7 +321,7 @@ public class TowerShadowEncounter : MonoBehaviour
         if (sounds != null)
             sounds.PlaySting(encounterHorrorSting);
 
-        ShadowPresenceEffect.Begin(this);
+        ShadowPresenceEffect.Begin(this, presenceExposureLift);
 
         yield return new WaitForSeconds(revealHold);
 

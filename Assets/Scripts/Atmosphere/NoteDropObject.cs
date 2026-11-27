@@ -1,8 +1,9 @@
 using System.Collections;
 using UnityEngine;
 
-// Drops a hidden object from this transform's position after a specific note is read in the world and closed,
+// Drops a hidden object from this transform's position the moment a specific note is read in the world and closed,
 // e.g. the child's ball falling onto the grave after "A Mother's Grief". Happens once.
+// While it falls, a short look takes the camera to the grave below and holds it there.
 public class NoteDropObject : MonoBehaviour
 {
     public Notes notes;
@@ -10,13 +11,13 @@ public class NoteDropObject : MonoBehaviour
     public int noteIndex;
     [Tooltip("Kept inactive in the scene until the drop.")]
     public Rigidbody dropObject;
-    [Min(0f)] public float delay = .35f;
     public Vector3 spin = new Vector3(2f, 0f, 1.5f);
-    [Header("Settle")]
-    [Tooltip("Seconds after the first bounce before the object gets heavy damping, so it stays where it landed.")]
-    [Min(0f)] public float settleAfterBounce = .4f;
-    [Min(0f)] public float settleDrag = 3f;
-    [Min(0f)] public float settleAngularDrag = 20f;
+
+    [Header("Look at the grave")]
+    [Tooltip("Takes the camera during the drop; empty skips the look.")]
+    public ShadowEncounterView view;
+    [Min(.05f)] public float lookDuration = .55f;
+    [Min(0f)] public float holdTime = 2.2f;
 
     bool dropped;
 
@@ -34,21 +35,30 @@ public class NoteDropObject : MonoBehaviour
     {
         if (dropped || index != noteIndex || !openedInWorld || dropObject == null) return;
         dropped = true;
-        StartCoroutine(Drop());
-    }
+        // The grave is where the ball will land: straight below the drop point.
+        Vector3 grave = transform.position + Vector3.down * 2f;
+        if (Physics.Raycast(transform.position, Vector3.down, out var hit, 20f, ~0, QueryTriggerInteraction.Ignore)) grave = hit.point;
 
-    IEnumerator Drop()
-    {
-        yield return new WaitForSeconds(delay);
         dropObject.transform.position = transform.position;
         dropObject.gameObject.SetActive(true);
         dropObject.velocity = Vector3.zero;
         dropObject.angularVelocity = spin;
+        if (view != null) StartCoroutine(LookAtGrave(grave));
+    }
 
-        float timeout = Time.time + 4f;
-        while (dropObject.velocity.y <= .2f && Time.time < timeout) yield return new WaitForFixedUpdate();
-        yield return new WaitForSeconds(settleAfterBounce);
-        dropObject.drag = settleDrag;
-        dropObject.angularDrag = settleAngularDrag;
+    IEnumerator LookAtGrave(Vector3 grave)
+    {
+        float giveUp = Time.time + 1f;
+        while (!view.TakeControl())
+        {
+            if (Time.time > giveUp) yield break;
+            yield return null;
+        }
+        var target = new GameObject("Ball Drop Look Target").transform;
+        target.position = grave;
+        yield return view.LookAt(target, lookDuration);
+        yield return new WaitForSeconds(holdTime);
+        Destroy(target.gameObject);
+        view.Release();
     }
 }

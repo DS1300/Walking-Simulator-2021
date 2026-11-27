@@ -18,6 +18,8 @@ namespace WalkingSimulator.Presentation
         [Min(0f)] public float endDelay = .3f;
         [Range(0f, 1f)] public float engineLevel = .8f;
         [Range(0f, 1f)] public float doorLevel = .7f;
+        [Tooltip("When set, the arrival is shown as a cutscene that places these sounds itself.")]
+        public CarArrivalCutscene cutscene;
 
         bool claimed, played;
 
@@ -36,6 +38,11 @@ namespace WalkingSimulator.Presentation
         {
             if (played) yield break;
             played = true;
+            if (cutscene != null && cutscene.isActiveAndEnabled)
+            {
+                yield return cutscene.Play(this);
+                yield break;
+            }
             var source = GetComponent<SfxAudioSource>();
             yield return new WaitForSecondsRealtime(startDelay);
             source.Play(engineOff, engineLevel);

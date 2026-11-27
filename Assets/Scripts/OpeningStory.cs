@@ -99,7 +99,23 @@ namespace WalkingSimulator.Presentation
             var operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             while (!operation.isDone) yield return null;
             yield return null;
-            if (arrival != null) yield return arrival.PlaySequence();
+            if (arrival != null)
+            {
+                // With a cutscene the curtain lifts while it plays; otherwise the sounds play over black.
+                if (arrival.cutscene != null && arrival.cutscene.isActiveAndEnabled)
+                {
+                    StartCoroutine(Fade(curtain, 0));
+                    // The lifted curtain must not swallow clicks meant for the pause menu.
+                    curtain.blocksRaycasts = false;
+                    textGroup.blocksRaycasts = false;
+                    // The world keeps moving (grass, trees, particles) while the cutscene plays; controls stay held.
+                    Time.timeScale = previousTimeScale;
+                    // The cutscene follows the pause menu (it freezes its clock and sounds), so pausing works again.
+                    foreach (var control in heldControls) if (control is PauseMenu) control.enabled = true;
+                    heldControls.RemoveAll(control => control is PauseMenu);
+                }
+                yield return arrival.PlaySequence();
+            }
             yield return Fade(curtain, 0);
             ResumeGameplay();
             Destroy(gameObject);
