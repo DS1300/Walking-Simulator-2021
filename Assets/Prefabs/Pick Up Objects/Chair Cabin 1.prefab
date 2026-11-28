@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 6487454838348268854}
   - component: {fileID: 6487454838348268855}
   - component: {fileID: 6487454838348268852}
+  - component: {fileID: 4259796168804615926}
   m_Layer: 0
   m_Name: Chair Cabin 1
   m_TagString: Interact
@@ -136,3 +137,15 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 5537914760762738905, guid: 3d4f4be045922bb4a8a719c63682ec88, type: 3}
+--- !u!114 &4259796168804615926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6487454838348268853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 746983271054a8545a6394b0b9b15129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

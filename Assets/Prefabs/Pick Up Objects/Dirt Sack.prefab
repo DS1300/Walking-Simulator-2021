@@ -52,6 +52,18 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 48219f6bd7101d14f9a08c7470753a8d, type: 3}
   - {fileID: 8300000, guid: f3af7e7c6cbe9db46a41d62ed06fd949, type: 3}
   pickupVolume: 0.45
+--- !u!114 &8808254344815967755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4197868574489220046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 746983271054a8545a6394b0b9b15129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &4197868574489253230
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61,7 +73,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 100000, guid: d744f300ecbad2e49be74ffb9c3d69ec, type: 3}
       propertyPath: m_Name
-      value: Coffee_Sack
+      value: Dirt Sack
       objectReference: {fileID: 0}
     - target: {fileID: 100000, guid: d744f300ecbad2e49be74ffb9c3d69ec, type: 3}
       propertyPath: m_TagString
@@ -114,7 +126,7 @@ PrefabInstance:
     - target: {fileID: 2300000, guid: d744f300ecbad2e49be74ffb9c3d69ec, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: 2bdc48c2f7a5fa54eae916eb0aa23838, type: 2}
+      objectReference: {fileID: 2100000, guid: 38351077ee33bba4d99f1e16ca588d56, type: 2}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d744f300ecbad2e49be74ffb9c3d69ec, type: 3}
 --- !u!1 &4197868574489220046 stripped

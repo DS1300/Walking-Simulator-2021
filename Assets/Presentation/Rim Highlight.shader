@@ -1,4 +1,4 @@
-// Soft additive rim glow drawn over an object's own mesh, used to highlight the coffin.
+// Soft additive rim glow drawn over an object's own mesh, used to highlight coffins.
 // _Intensity is driven from script (0 = invisible).
 Shader "Walking Simulator/Rim Highlight"
 {
@@ -7,6 +7,7 @@ Shader "Walking Simulator/Rim Highlight"
         _Color ("Color", Color) = (1, 0.82, 0.58, 1)
         _Power ("Rim Power", Range(0.5, 8)) = 2.5
         _Intensity ("Intensity", Range(0, 2)) = 0
+        _Fill ("Face Fill", Range(0, 1)) = 0
     }
 
     SubShader
@@ -30,6 +31,7 @@ Shader "Walking Simulator/Rim Highlight"
                 half4 _Color;
                 half _Power;
                 half _Intensity;
+                half _Fill;
             CBUFFER_END
 
             struct Attributes
@@ -58,7 +60,8 @@ Shader "Walking Simulator/Rim Highlight"
             half4 frag(Varyings input) : SV_Target
             {
                 half rim = 1.0h - saturate(dot(normalize(input.normalWS), normalize(input.viewWS)));
-                return _Color * (pow(rim, _Power) * _Intensity);
+                // _Fill also lights faces seen head-on (0 = rim only)
+                return _Color * ((pow(rim, _Power) + _Fill) * _Intensity);
             }
             ENDHLSL
         }

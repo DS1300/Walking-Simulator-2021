@@ -38,6 +38,7 @@ Shader "WalkingSimulator/Terrain Night"
         [HideInInspector] _TerrainHolesTexture("Holes Map (RGB)", 2D) = "white" {}
 
         [ToggleUI] _EnableInstancedPerPixelNormal("Enable Instanced per-pixel normal", Float) = 1.0
+        _TriplanarParams("Triplanar (x: 1/terrain size, y: slope start)", Vector) = (0.002, 0.35, 0, 0)
     }
 
     HLSLINCLUDE
@@ -93,9 +94,43 @@ Shader "WalkingSimulator/Terrain Night"
             #define SplatmapFragment TerrainOriginalFragment
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #undef SplatmapFragment
+            float4 _TriplanarParams; // x: 1 / terrain size, y: slope blend start
+
+            // Splat UVs projected on a vertical plane, with each layer's tiling.
+            void SideUVs(inout Varyings v, float2 p)
+            {
+                p *= _TriplanarParams.x;
+                v.uvSplat01 = float4(p * _Splat0_ST.xy, p * _Splat1_ST.xy);
+                v.uvSplat23 = float4(p * _Splat2_ST.xy, p * _Splat3_ST.xy);
+            }
+
             half4 SplatmapFragment(Varyings IN) : SV_TARGET
             {
-                half4 color = TerrainOriginalFragment(IN);
+                // Triplanar: on steep slopes, blend in projections along X and Z so the
+                // layers do not stretch. Flat ground keeps the original top-down mapping.
+                float3 surfaceNormal = IN.normal.xyz;
+            #ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
+                // With instanced per-pixel normals the vertex normal is just (0,1,0).
+                float2 nrmUV = (IN.uvMainAndLM.xy / _TerrainHeightmapRecipSize.zw + 0.5f) * _TerrainHeightmapRecipSize.xy;
+                surfaceNormal = TransformObjectToWorldNormal(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, nrmUV).rgb * 2 - 1);
+            #endif
+                // The rendered mesh is simplified (terrain LOD), so on sharp edges a triangle can be
+                // much steeper than the smooth normal says. Use whichever of the two is steeper.
+                surfaceNormal = normalize(surfaceNormal);
+                float3 faceNormal = normalize(cross(ddy(IN.positionWS), ddx(IN.positionWS)));
+                if (abs(faceNormal.y) < abs(surfaceNormal.y))
+                    surfaceNormal = faceNormal;
+                float3 w = saturate(abs(surfaceNormal) - _TriplanarParams.y);
+                w = pow(w, 4);
+                w.y += 1e-4;
+                w /= dot(w, 1.0);
+                half4 color = TerrainOriginalFragment(IN) * w.y;
+                Varyings sideX = IN;
+                SideUVs(sideX, IN.positionWS.zy);
+                color += TerrainOriginalFragment(sideX) * w.x;
+                Varyings sideZ = IN;
+                SideUVs(sideZ, IN.positionWS.xy);
+                color += TerrainOriginalFragment(sideZ) * w.z;
                 float distant = smoothstep(110.0, 240.0, distance(GetCameraPositionWS(), IN.positionWS));
                 color.rgb = lerp(color.rgb, dot(color.rgb, half3(0.2126,0.7152,0.0722)) * half3(0.47,0.56,0.64), distant);
                 return color;

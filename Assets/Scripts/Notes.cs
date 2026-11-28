@@ -71,7 +71,7 @@ public class Notes : MonoBehaviour
         Ray playerAim = Camera.main.ViewportPointToRay(new Vector3(.5f, .5f, 0));
         RaycastHit hit;
 
-        if (Input.GetMouseButtonDown(0) && Physics.Raycast(playerAim, out hit, RayLength))
+        if (Input.GetMouseButtonDown(0) && Physics.Raycast(playerAim, out hit, RayLength, Physics.DefaultRaycastLayers & GrabRotate.InteractionLayers))
         {
             if (!hit.collider.CompareTag("Note")) return;
             foreach (var page in pages)

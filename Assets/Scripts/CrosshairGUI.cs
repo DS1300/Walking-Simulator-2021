@@ -31,7 +31,7 @@ public class CrosshairGUI : MonoBehaviour
         m_DefaultReticle = true;
         m_UseReticle = false;
 
-        if (Physics.Raycast(playerAim, out hit, RayLength))
+        if (Physics.Raycast(playerAim, out hit, RayLength, Physics.DefaultRaycastLayers & GrabRotate.InteractionLayers))
         {
             if (hit.collider.gameObject.tag == "Interact")
             {
@@ -92,9 +92,23 @@ public class CrosshairGUI : MonoBehaviour
                 m_DefaultReticle = !fountain.CanInteract;
                 m_UseReticle = fountain.CanInteract;
             }
+            CoffinJumpscare coffin = CoffinJumpscare.Targeted(hit.collider);
+            if (coffin != null)
+            {
+                bool canOpen = coffin.CanInteract && hit.distance <= coffin.interactDistance;
+                m_DefaultReticle = !canOpen;
+                m_UseReticle = canOpen;
+            }
+            OpenableCoffin openable = OpenableCoffin.Targeted(hit.collider);
+            if (openable != null)
+            {
+                bool canOpen = openable.CanInteract && hit.distance <= openable.interactDistance;
+                m_DefaultReticle = !canOpen;
+                m_UseReticle = canOpen;
+            }
         }
         RaycastHit doorHit;
-        if (Physics.Raycast(playerAim, out doorHit, RayLength, ~0, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(playerAim, out doorHit, RayLength, GrabRotate.InteractionLayers, QueryTriggerInteraction.Ignore))
         {
             var door = doorHit.collider.GetComponentInParent<DoorFeedback>();
             if (door != null)

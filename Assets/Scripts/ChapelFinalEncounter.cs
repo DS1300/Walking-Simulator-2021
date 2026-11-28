@@ -29,7 +29,7 @@ public class ChapelFinalEncounter : MonoBehaviour
 
 #if UNITY_EDITOR
     [Header("Testing (Editor Only)")]
-    [Tooltip("Test the ending without collecting all 8 notes.")]
+    [Tooltip("Test the ending without collecting all 9 notes.")]
     public bool testEndingWithoutNotes = false;
 #endif
 
@@ -147,7 +147,7 @@ public class ChapelFinalEncounter : MonoBehaviour
 
         if (journal == null ||
             journal.pages == null ||
-            journal.pages.Length != 8)
+            journal.pages.Length != 9)
         {
             return false;
         }

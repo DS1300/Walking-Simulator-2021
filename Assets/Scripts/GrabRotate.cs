@@ -61,6 +61,9 @@ public bool Holds(Rigidbody body) { return body && grabbedobjects == body; }
     public bool IsHolding { get { return grabbedobjects != null; } }
     public bool IsRotating { get { return rotating; } }
 
+    // Interaction rays see through the invisible walls that only block the player.
+    public static int InteractionLayers { get { return ~LayerMask.GetMask("Player Blocker"); } }
+
     public static bool CanPickUp(Collider collider)
     {
         return collider != null && collider.CompareTag("Interact") &&
@@ -95,7 +98,7 @@ public bool Holds(Rigidbody body) { return body && grabbedobjects == body; }
         {
             Ray playerAim = playerCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
             RaycastHit hit;
-            if (Physics.Raycast(playerAim, out hit, RayLength, ~0, QueryTriggerInteraction.Ignore)
+            if (Physics.Raycast(playerAim, out hit, RayLength, InteractionLayers, QueryTriggerInteraction.Ignore)
                 && CanPickUp(hit.collider))
                 PickUp(hit.rigidbody);
         }

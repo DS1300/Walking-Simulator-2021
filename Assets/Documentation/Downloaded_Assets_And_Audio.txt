@@ -331,23 +331,22 @@ Existing assets reused without downloading:
   CRUISER_4096_Rusted.png was made by compositing the PSD's hidden rust layers onto the green paint.
 - Leaf scans from ambientCG (CC0 1.0, https://docs.ambientcg.com/license):
     LeafSet019 https://ambientcg.com/view?id=LeafSet019 (conifer twigs), LeafSet022 https://ambientcg.com/view?id=LeafSet022 (leaves).
-  Only the 1K Color and Opacity maps were used (kept outside the project in C:/Claude/downloads/ambientcg-leafsets);
+  Only the 1K Color and Opacity maps were used (kept outside the project);
   they were composed into the bush card textures in Assets/Presentation/Bushes (Yew Bush A/B, Laurel Bush A/B).
 - Cabin floor planks: "WoodFloor041" from ambientCG (CC0 1.0, https://ambientcg.com/view?id=WoodFloor041), 4K-JPG,
   downloaded 2026-11-25, Defender scan clean, zip SHA-256 61CD3DF0D3724BAEC24D820CEC39273ED96E664846C26F1731533135EDBDB254
-  (zip kept outside the project in C:/Claude/tmp/downloads/WoodFloor041). Color, NormalGL and AmbientOcclusion maps are in
+  (zip kept outside the project). Color, NormalGL and AmbientOcclusion maps are in
   Assets/Presentation/Cabin Floor and used by "Cabin Floor Planks.mat" on a clean-UV quad over each cabin floor.
 - Tower door lanterns: "Wooden Lantern 01" by James Ray Cock from Poly Haven (CC0 1.0,
-  https://polyhaven.com/a/wooden_lantern_01), FBX 1K, downloaded 2026-11-25, Defender scan clean (originals kept in
-  C:/Claude/downloads/wooden_lantern_01). EXR maps converted in Blender 5.1 to PNG (normal, URP metallic+smoothness).
+  https://polyhaven.com/a/wooden_lantern_01), FBX 1K, downloaded 2026-11-25, Defender scan clean (originals kept outside the project). EXR maps converted in Blender 5.1 to PNG (normal, URP metallic+smoothness).
   Assets/Presentation/Lanterns: "Tower Door Lantern.prefab" (iron wall bracket from cubes, flickering point light),
   two instances in "Graveyard 1/Tower Door Lanterns" beside the castle tower door.
 - Old football: "Dirty Football" by Rohit Seervi from Poly Haven (CC0 1.0, https://polyhaven.com/a/dirty_football),
-  FBX 1K (LOD1 kept), downloaded 2026-11-26, Defender scan clean (originals in C:/Claude/downloads/dirty_football).
+  FBX 1K (LOD1 kept), downloaded 2026-11-26, Defender scan clean (originals kept outside the project).
   Assets/Presentation/Old Football. Replaces the mesh of "Dirty Child Ball.prefab" (the ball dropped after A Mother's Grief).
 - Flower pickups: "Flower Gazania" (James Ray Cock, Jenelle van Heerden, https://polyhaven.com/a/flower_gazania) and
   "Planter Pot Clay" (Amal Kumar, https://polyhaven.com/a/planter_pot_clay) from Poly Haven (CC0 1.0), FBX 1K,
-  downloaded 2026-11-26, Defender scan clean (originals in C:/Claude/downloads). Combined in Blender 5.1 into
+  downloaded 2026-11-26, Defender scan clean (originals kept outside the project). Combined in Blender 5.1 into
   "Flower Bouquet" (with a paper wrap, stems and twine) and "Potted Flowers" (with a soil disc). Assets/Presentation/Flowers.
   Bouquets in the open coffins and on the crypt coffins, potted flowers in the cabins, under "Pickup Objects/Flower Pickups".
 - Tool shed painting: "The Sower" by Jean-Francois Millet (1850), public domain scan from Wikimedia Commons,

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2367779053971291264}
   - component: {fileID: 4020419308599122374}
   - component: {fileID: 6446975586661952382}
+  - component: {fileID: 3275057226642141479}
   m_Layer: 0
   m_Name: Rusted Spade
   m_TagString: Interact
@@ -143,3 +144,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   passThroughPlayer: 1
+--- !u!114 &3275057226642141479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734683194221595464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 746983271054a8545a6394b0b9b15129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
