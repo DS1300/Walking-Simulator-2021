@@ -16,7 +16,7 @@ public class GrabRotate : MonoBehaviour
     public float maxThrowSpeed = 7f;
     [Tooltip("Higher = slow swings release more gently.")]
     public float throwSoftness = 4f;
-    [Tooltip("Faint self-light on the held object so it never turns fully black against the light.")]
+    [Tooltip("Soft neutral fill while holding an object; preserves its original material and reflections.")]
     [Range(0f, .3f)] public float heldGlow = .06f;
 
     const float ArcStep = 45f; // degrees per step when swinging around the player
@@ -50,12 +50,18 @@ public class GrabRotate : MonoBehaviour
     private Vector3 localOffset;
     private Quaternion localTurn = Quaternion.identity;
     private readonly List<Collider[]> transitionIgnored = new List<Collider[]>();
-    private static readonly Dictionary<Texture, float> textureBrightness = new Dictionary<Texture, float>();
-    private readonly List<Renderer> glowRenderers = new List<Renderer>();
-    private readonly List<Material[]> glowOriginals = new List<Material[]>();
+    private Light heldFill;
+    private Renderer[] heldRenderers;
+    private readonly List<HeldVisual> heldVisuals = new List<HeldVisual>();
+    private class HeldVisual
+    {
+        public Renderer source;
+        public int layer;
+        public bool enabled;
+        public GameObject proxy;
+    }
 
-
-public bool Holds(Rigidbody body) { return body && grabbedobjects == body; }
+    public bool Holds(Rigidbody body) { return body && grabbedobjects == body; }
 
     // Read-only state used by the contextual tutorial.
     public bool IsHolding { get { return grabbedobjects != null; } }
@@ -197,6 +203,7 @@ public bool Holds(Rigidbody body) { return body && grabbedobjects == body; }
         shownDestination = Destination.position;
         shownTime = Time.time;
         shownFrame = Time.frameCount;
+        UpdateHeldFill();
     }
 
     void EndTransition()
@@ -505,78 +512,98 @@ public bool Holds(Rigidbody body) { return body && grabbedobjects == body; }
         heldColliders = null;
     }
 
-    // Held objects get temporary material copies with a faint emission of their own texture; released ones get
-    // their original materials back. Materials that already glow are left alone.
+    // A neutral fill uses the original lighting model, including metallic and smoothness maps.
     void AddGlow(Rigidbody body)
     {
+        RemoveGlow();
         if (heldGlow <= 0f) return;
-        foreach (var renderer in body.GetComponentsInChildren<Renderer>())
+        int visualLayer = LayerMask.NameToLayer("Held Pickup Visual");
+        if (visualLayer < 0) return;
+        var renderers = new List<Renderer>();
+        foreach (var source in body.GetComponentsInChildren<Renderer>())
         {
-            if (renderer is ParticleSystemRenderer) continue;
-            var originals = renderer.sharedMaterials;
-            var copies = new Material[originals.Length];
-            bool changed = false;
-            for (int i = 0; i < originals.Length; i++)
+            if (!source.enabled || !(source is MeshRenderer)) continue;
+            var visual = new HeldVisual { source = source, layer = source.gameObject.layer, enabled = source.enabled };
+            Renderer shown = source;
+            // A renderer sharing its object with a collider needs a visual-only copy;
+            // changing that object's layer would also change pickup physics.
+            if (source.GetComponent<Collider>() != null)
             {
-                var source = originals[i];
-                copies[i] = source;
-                if (source == null || !source.HasProperty("_EmissionColor") || source.IsKeywordEnabled("_EMISSION")) continue;
-                var copy = new Material(source) { name = source.name + " (Held)" };
-                copy.EnableKeyword("_EMISSION");
-                Texture baseMap = source.HasProperty("_BaseMap") ? source.GetTexture("_BaseMap")
-                    : source.HasProperty("_MainTex") ? source.GetTexture("_MainTex") : null;
-                if (copy.HasProperty("_EmissionMap")) copy.SetTexture("_EmissionMap", baseMap);
-                Color tint = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor")
-                    : source.HasProperty("_Color") ? source.GetColor("_Color") : Color.white;
-                // Scaled by the surface's own brightness, so dark wood and bright bone get the same faint lift.
-                float brightness = Brightness(baseMap) * Mathf.Max(.05f, tint.grayscale);
-                copy.SetColor("_EmissionColor", tint * Mathf.Min(1.5f, heldGlow * 2f / Mathf.Max(brightness, .04f)));
-                copies[i] = copy;
-                changed = true;
+                var mesh = source.GetComponent<MeshFilter>();
+                if (!mesh || !mesh.sharedMesh) continue;
+                visual.proxy = new GameObject("Held Pickup Visual");
+                visual.proxy.transform.SetParent(source.transform, false);
+                visual.proxy.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+                var copy = visual.proxy.AddComponent<MeshRenderer>();
+                copy.sharedMaterials = source.sharedMaterials;
+                copy.shadowCastingMode = source.shadowCastingMode;
+                copy.receiveShadows = source.receiveShadows;
+                copy.lightProbeUsage = source.lightProbeUsage;
+                copy.reflectionProbeUsage = source.reflectionProbeUsage;
+                copy.probeAnchor = source.probeAnchor ? source.probeAnchor : source.transform;
+                copy.lightmapIndex = source.lightmapIndex;
+                copy.lightmapScaleOffset = source.lightmapScaleOffset;
+                copy.sortingLayerID = source.sortingLayerID;
+                copy.sortingOrder = source.sortingOrder;
+                var properties = new MaterialPropertyBlock();
+                source.GetPropertyBlock(properties);
+                copy.SetPropertyBlock(properties);
+                source.enabled = false;
+                shown = copy;
             }
-            if (!changed) continue;
-            glowRenderers.Add(renderer);
-            glowOriginals.Add(originals);
-            renderer.sharedMaterials = copies;
+            shown.gameObject.layer = visualLayer;
+            heldVisuals.Add(visual);
+            renderers.Add(shown);
         }
+        heldRenderers = renderers.ToArray();
+        var lightObject = new GameObject("Held Object Fill");
+        heldFill = lightObject.AddComponent<Light>();
+        heldFill.type = LightType.Spot;
+        heldFill.color = Color.white;
+        heldFill.shadows = LightShadows.None;
+        heldFill.renderMode = LightRenderMode.ForcePixel;
+        heldFill.intensity = heldGlow * 12f;
+        heldFill.cullingMask = 1 << visualLayer;
+        UpdateHeldFill();
     }
 
-    // Average brightness of a texture (cached): drawn small on the GPU and read back once.
-    static float Brightness(Texture texture)
+    void UpdateHeldFill()
     {
-        if (texture == null) return 1f;
-        float value;
-        if (textureBrightness.TryGetValue(texture, out value)) return value;
-        var rt = RenderTexture.GetTemporary(16, 16, 0, RenderTextureFormat.ARGB32);
-        Graphics.Blit(texture, rt);
-        var previous = RenderTexture.active;
-        RenderTexture.active = rt;
-        var read = new Texture2D(16, 16, TextureFormat.RGBA32, false);
-        read.ReadPixels(new Rect(0, 0, 16, 16), 0, 0);
-        RenderTexture.active = previous;
-        RenderTexture.ReleaseTemporary(rt);
-        float sum = 0f;
-        foreach (var c in read.GetPixels()) sum += c.grayscale;
-        Destroy(read);
-        value = sum / 256f;
-        textureBrightness[texture] = value;
-        return value;
+        if (!heldFill || !grabbedobjects || !playerCam) return;
+        Bounds bounds = new Bounds(grabbedobjects.worldCenterOfMass, Vector3.one * .1f);
+        bool first = true;
+        foreach (var renderer in heldRenderers)
+        {
+            if (!renderer || !renderer.enabled || renderer is ParticleSystemRenderer) continue;
+            if (first) { bounds = renderer.bounds; first = false; }
+            else bounds.Encapsulate(renderer.bounds);
+        }
+        Vector3 origin = playerCam.transform.position + playerCam.transform.right * .15f
+            + playerCam.transform.up * .12f;
+        Vector3 direction = bounds.center - origin;
+        if (direction.sqrMagnitude < .0001f) { heldFill.enabled = false; return; }
+        heldFill.enabled = true;
+        heldFill.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(direction));
+        float distance = direction.magnitude;
+        heldFill.range = distance + bounds.extents.magnitude + .3f;
+        heldFill.spotAngle = Mathf.Clamp(2f * Mathf.Atan2(bounds.extents.magnitude, distance)
+            * Mathf.Rad2Deg + 8f, 25f, 100f);
     }
 
     void RemoveGlow()
     {
-        for (int i = 0; i < glowRenderers.Count; i++)
+        if (heldFill) { heldFill.enabled = false; Destroy(heldFill.gameObject); }
+        heldFill = null;
+        heldRenderers = null;
+        foreach (var visual in heldVisuals)
         {
-            var renderer = glowRenderers[i];
-            if (renderer == null) continue;
-            foreach (var material in renderer.sharedMaterials)
-                if (material != null && System.Array.IndexOf(glowOriginals[i], material) < 0) Destroy(material);
-            renderer.sharedMaterials = glowOriginals[i];
+            if (visual.proxy) { visual.proxy.SetActive(false); Destroy(visual.proxy); }
+            if (!visual.source) continue;
+            visual.source.gameObject.layer = visual.layer;
+            visual.source.enabled = visual.enabled;
         }
-        glowRenderers.Clear();
-        glowOriginals.Clear();
+        heldVisuals.Clear();
     }
-
     static void RestoreCollisions(Collider[][] pairs)
     {
         foreach (var pair in pairs)
