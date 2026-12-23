@@ -23,7 +23,7 @@ MonoBehaviour:
     linkText: 
     url: 
   - heading: Controls
-    text: "WASD / Arrow Keys - Move\nMouse - Look around\nLeft Shift - Sprint\nC / Left Ctrl - Crouch\nSpace - Jump / Vault\nE - Interact / Read note\nHold Left Mouse Button - Pick up an object\nHold R + Move Mouse - Rotate the held object\nRight Mouse Button - Zoom\nEsc - Pause"
+    text: "WASD / Arrow Keys - Move\nMouse - Look around\nC / Left Ctrl - Crouch\nSpace - Jump / Vault\nE - Interact / Read note\nHold Left Mouse Button - Pick up an object\nHold R + Move Mouse - Rotate the held object\nRight Mouse Button - Zoom\nEsc - Pause"
     linkText: 
     url: 
   - heading: How to run it
