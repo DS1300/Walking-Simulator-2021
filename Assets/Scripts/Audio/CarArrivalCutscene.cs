@@ -75,7 +75,8 @@ namespace WalkingSimulator.Presentation
                 sounds.RemoveAll(s => s == null);
                 foreach (var s in sounds) if (paused) s.Pause(); else s.UnPause();
             }
-            if (!paused) clock += Time.unscaledDeltaTime;
+            // Capped so the loading hitches right after the scene activates (more so after a skip) do not jump ahead.
+            if (!paused) clock += Mathf.Min(Time.unscaledDeltaTime, .1f);
         }
 
         [Header("Natural motion")]

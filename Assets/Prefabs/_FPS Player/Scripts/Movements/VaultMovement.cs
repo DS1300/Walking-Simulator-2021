@@ -6,7 +6,7 @@ using UnityEngine;
 public class VaultMovement : MovementType
 {
     [SerializeField]
-    private LayerMask vaultLayer;
+    private LayerMask vaultLayer = default;
     [SerializeField]
     [Tooltip("Speed over the obstacle (m/s). The run speed made the vault look rushed.")]
     private float vaultSpeed = 5.5f;

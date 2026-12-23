@@ -11,5 +11,6 @@ namespace WalkingSimulator.Presentation
         [Min(0f)] public float startDistance = 0f;
         [Tooltip("Extra even scattering added to the forward-heavy phase: makes the beam visible from the side while the front view barely changes.")]
         [Range(0f, 3f)] public float sideScatter = 0f;
+        public bool occludeHalo;
     }
 }

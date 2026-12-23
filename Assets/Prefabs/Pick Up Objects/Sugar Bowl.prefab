@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 4454145177818091679}
   - component: {fileID: 5462647812449846873}
   - component: {fileID: 407355452821423779}
+  - component: {fileID: 201391727899033886}
   m_Layer: 0
   m_Name: Sugar Bowl
   m_TagString: Interact
@@ -115,6 +116,7 @@ MonoBehaviour:
   impacts:
   - {fileID: 8300000, guid: 29d9fe2e611f5d24abd5c36fba672239, type: 3}
   - {fileID: 8300000, guid: a581a558678ad874e9a8d9cdc1a42c92, type: 3}
+  oncePerDrop: 0
   volume: 0.4
   minimumVelocity: 1.1
   pickups: []
@@ -157,3 +159,25 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.0010166082, y: 0.0014183414, z: 0.000674711}
   m_Center: {x: -2.910383e-11, y: 0, z: 0.0003612115}
+--- !u!114 &201391727899033886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4888778376595195094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a00fdf19dfc3fd84cb4649ab8cfebd42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  brokenVersion: {fileID: 8765532030938204825, guid: f8a7e4977dc5ddc4d95843a0d6b61681,
+    type: 3}
+  breakSpeed: 3.5
+  modelScale: 1
+  scatter: 0.6
+  breakSounds:
+  - {fileID: 8300000, guid: 3096c38191a567a44a555d9d934617d1, type: 3}
+  - {fileID: 8300000, guid: 08fb4800c39589f4689edb904dec87dc, type: 3}
+  - {fileID: 8300000, guid: 49a4bde98b6193c4e9cdded622d3f927, type: 3}
+  breakVolume: 0.6

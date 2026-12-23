@@ -281,7 +281,7 @@ public class CoffinJumpscare : MonoBehaviour
         // it comes off its feet onto the player, who goes down under it
         guiding = true;
         StartCoroutine(Guide());
-        yield return Move(lying, lyingPitch, lyingYaw, lyingRoll, fallDuration, Ease.Fall);
+        yield return FallWithSkeleton(lying, baseYaw, lyingPitch, lyingYaw, lyingRoll);
 
         // impact: back on the ground, skull in the face
         sounds.Play(bodyFall);
@@ -375,6 +375,51 @@ public class CoffinJumpscare : MonoBehaviour
             roll = Mathf.LerpUnclamped(fromRoll, toRoll, move);
             yield return null;
         }
+    }
+
+    IEnumerator FallWithSkeleton(Vector3 lying, float baseYaw, float endPitch, float endYaw, float endRoll)
+    {
+        Vector3 start = camPosition;
+        Vector3 forward = Look(baseYaw, 0f, 0f);
+        Collider skullCollider = skull.GetComponent<Collider>();
+        float startHeadY = skull.transform.position.y;
+        float drop = Mathf.Max(.01f, startHeadY - skullTarget.y);
+        float startPitch = pitch, startYaw = yaw, startRoll = roll;
+        float progress = 0f, progressSpeed = 0f;
+        float elapsed = 0f;
+        do
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / Mathf.Max(.01f, fallDuration));
+            Vector3 head = skull.transform.position;
+            float headDrop = Mathf.Clamp01((startHeadY - head.y) / drop);
+            float follow = Mathf.SmoothDamp(progress, Mathf.Max(progress, headDrop), ref progressSpeed, .045f);
+            progress = Mathf.Max(t * t, follow);
+            camPosition = Vector3.Lerp(start, lying, progress);
+
+            // Keep the near side of the moving skull ahead of the eyes as it swings out.
+            Bounds headBounds = skullCollider.bounds;
+            float depthRadius = Mathf.Abs(forward.x) * headBounds.extents.x +
+                Mathf.Abs(forward.z) * headBounds.extents.z;
+            float clearance = Mathf.Max(depthRadius + viewCamera.nearClipPlane + .05f, skullDistance);
+            float depth = Vector3.Dot(headBounds.center - camPosition, forward);
+            float retreat = Mathf.Max(0f, clearance - depth);
+            float landingBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.78f, 1f, t));
+            camPosition -= forward * (retreat * (1f - landingBlend));
+
+            Vector3 direction = head - camPosition;
+            float horizontal = new Vector2(direction.x, direction.z).magnitude;
+            float aimPitch = Mathf.Atan2(direction.y, horizontal) * Mathf.Rad2Deg;
+            float aimYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg - baseYaw;
+            float acquire = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .27f, t));
+            aimPitch = Mathf.LerpAngle(startPitch, aimPitch, acquire);
+            aimYaw = Mathf.LerpAngle(startYaw, aimYaw, acquire);
+            float settle = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.68f, 1f, t));
+            pitch = Mathf.LerpAngle(aimPitch, endPitch, settle);
+            yaw = Mathf.LerpAngle(aimYaw, endYaw, settle);
+            roll = Mathf.Lerp(startRoll, endRoll, progress);
+            yield return null;
+        } while (elapsed < fallDuration);
     }
 
     static float Shape(float t, Ease ease)

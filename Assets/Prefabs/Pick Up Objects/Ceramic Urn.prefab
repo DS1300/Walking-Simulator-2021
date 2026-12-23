@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4020419308599122374}
   - component: {fileID: 6446975586661952382}
   - component: {fileID: 7398996086413158448}
+  - component: {fileID: 5859482113658085258}
   m_Layer: 0
   m_Name: Ceramic Urn
   m_TagString: Interact
@@ -79,6 +80,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   impacts:
   - {fileID: 8300000, guid: ed576fbe4cc13334cb66f9c31005f711, type: 3}
+  oncePerDrop: 0
   volume: 0.45
   minimumVelocity: 1.1
   pickups: []
@@ -108,6 +110,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 746983271054a8545a6394b0b9b15129, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &5859482113658085258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734683194221595464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a00fdf19dfc3fd84cb4649ab8cfebd42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  brokenVersion: {fileID: 397760642766251269, guid: 5d2ed446b07057d4e9f7286c5227021a,
+    type: 3}
+  breakSpeed: 3.5
+  modelScale: 1
+  scatter: 0.6
+  breakSounds:
+  - {fileID: 8300000, guid: 3096c38191a567a44a555d9d934617d1, type: 3}
+  - {fileID: 8300000, guid: 08fb4800c39589f4689edb904dec87dc, type: 3}
+  - {fileID: 8300000, guid: 49a4bde98b6193c4e9cdded622d3f927, type: 3}
+  breakVolume: 0.6
 --- !u!1001 &5540588448371844984
 PrefabInstance:
   m_ObjectHideFlags: 0

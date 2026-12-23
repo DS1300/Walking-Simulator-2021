@@ -65,8 +65,11 @@ public class PauseMenu : MonoBehaviour
 		fovSlider = Camera.main.fieldOfView;
 		
 		camMouseLook = Camera.main.GetComponent<MouseLook>();
-		capsuleMouseLook = Camera.main.transform.parent.GetComponentInParent<MouseLook>();
-		sensitivitySlider = capsuleMouseLook.sensitivityX;
+		var playerBody = FindObjectOfType<PlayerMovement>();
+		capsuleMouseLook = playerBody != null ? playerBody.GetComponent<MouseLook>() : null;
+		if (capsuleMouseLook == null && Camera.main.transform.parent != null)
+			capsuleMouseLook = Camera.main.transform.parent.GetComponentInParent<MouseLook>();
+		sensitivitySlider = capsuleMouseLook != null ? capsuleMouseLook.sensitivityX : sensitivitySlider;
 		
 		// save the default values
 		defaultFOV = fovSlider;
@@ -211,8 +214,8 @@ public class PauseMenu : MonoBehaviour
 	
 	void SetSensitivity()
 	{
-		camMouseLook.SetSensitivity(sensitivitySlider);
-		capsuleMouseLook.SetSensitivity(sensitivitySlider);
+		if (camMouseLook != null) camMouseLook.SetSensitivity(sensitivitySlider);
+		if (capsuleMouseLook != null) capsuleMouseLook.SetSensitivity(sensitivitySlider);
 		
 		PlayerPrefs.SetFloat("Sensitivity", sensitivitySlider);
 	}
@@ -225,7 +228,7 @@ public class PauseMenu : MonoBehaviour
 			// if not invertYd
 			if( PlayerPrefs.GetInt("InvertY") < 1)
 			{
-				camMouseLook.invertY = true;
+				if (camMouseLook != null) camMouseLook.invertY = true;
 				
 				PlayerPrefs.SetInt("InvertY", 1);
 				
@@ -233,7 +236,7 @@ public class PauseMenu : MonoBehaviour
 			}
 			else
 			{
-				camMouseLook.invertY = false;
+				if (camMouseLook != null) camMouseLook.invertY = false;
 				
 				PlayerPrefs.SetInt("InvertY", 0);
 				
@@ -315,7 +318,7 @@ public class PauseMenu : MonoBehaviour
 		if( !PlayerPrefs.HasKey("Sensitivity") )
 		{
 			print("No Sensitivity in PlayerPrefs, creating");
-			PlayerPrefs.SetFloat("Sensitivity", capsuleMouseLook.sensitivityX);
+			PlayerPrefs.SetFloat("Sensitivity", sensitivitySlider);
 		}
 		else
 		{

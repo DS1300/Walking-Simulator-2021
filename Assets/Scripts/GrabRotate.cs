@@ -41,6 +41,7 @@ public class GrabRotate : MonoBehaviour
     private int shownFrame;
     private CharacterController playerCollider;
     private Collider[] heldColliders;
+    private readonly RaycastHit[] holdHits = new RaycastHit[16];
     private float lastPlayerHeight, transitionUntil;
     private bool inTransition, wasKinematic, snapOnce;
     private PlayerController player;
@@ -197,7 +198,7 @@ public class GrabRotate : MonoBehaviour
             Transform body = grabbedobjects.transform;
             Quaternion cam = playerCam.transform.rotation;
             body.rotation = cam * localTurn * viewRotation;
-            body.position = Destination.position + cam * localOffset - body.rotation * grabbedobjects.centerOfMass;
+            body.position = ClampToWorld(Destination.position + cam * localOffset) - body.rotation * grabbedobjects.centerOfMass;
         }
         // The hold point as it is shown, for the physics follow's height.
         shownDestination = Destination.position;
@@ -311,6 +312,7 @@ public class GrabRotate : MonoBehaviour
         // While crouching, standing up, vaulting or falling, LateUpdate carries the object with the camera. The
         // signals above keep being sampled so the hand-back to this follow starts from current values.
         if (inTransition) return;
+        destination = ClampToWorld(destination);
         Vector3 spin = HoldFollow.AngularVelocity(grabbedobjects.rotation, view.At(shownAt) * viewRotation, 10f, 12f);
         Quaternion next = spin.sqrMagnitude > 0f
             ? Quaternion.AngleAxis(spin.magnitude * Time.fixedDeltaTime * Mathf.Rad2Deg, spin.normalized) * grabbedobjects.rotation
@@ -353,6 +355,32 @@ public class GrabRotate : MonoBehaviour
             grabbedobjects.velocity = velocity;
         }
         grabbedobjects.angularVelocity = spin;
+    }
+
+    // The hold point sits a metre or so in front of the camera, so looking down or standing at a wall puts it inside the
+    // floor or wall and the follow then drove the object into it. The point is pulled back along the camera ray to
+    // where a sphere the size of the object first touches static geometry.
+    Vector3 ClampToWorld(Vector3 point)
+    {
+        Vector3 origin = playerCam.transform.position;
+        Vector3 toPoint = point - origin;
+        float length = toPoint.magnitude;
+        if (length < .001f || heldColliders == null) return point;
+        Vector3 extents = HeldBounds(grabbedobjects.position, grabbedobjects.rotation).extents;
+        float radius = Mathf.Clamp(Mathf.Max(extents.x, extents.y, extents.z), .05f, .2f);
+        int count = Physics.SphereCastNonAlloc(origin, radius, toPoint / length, holdHits, length,
+            InteractionLayers, QueryTriggerInteraction.Ignore);
+        float nearest = length;
+        for (int i = 0; i < count; i++)
+        {
+            Collider other = holdHits[i].collider;
+            Rigidbody otherBody = other.attachedRigidbody;
+            if (otherBody == grabbedobjects || otherBody != null && !otherBody.isKinematic
+                || other.transform.IsChildOf(transform)
+                || Physics.GetIgnoreLayerCollision(grabbedobjects.gameObject.layer, other.gameObject.layer)) continue;
+            nearest = Mathf.Min(nearest, holdHits[i].distance);
+        }
+        return origin + toPoint / length * nearest;
     }
 
     // Offset that keeps the prop clear of the player with this rotation: straight away from the player
@@ -508,6 +536,8 @@ public class GrabRotate : MonoBehaviour
         if (velocity.sqrMagnitude <= 4f)
             grabbedobjects.collisionDetectionMode = oldCollisionMode;
         grabbedobjects.angularVelocity = Vector3.zero;
+        var impactAudio = grabbedobjects.GetComponent<WalkingSimulator.Presentation.PickupImpactAudio>();
+        if (impactAudio != null) impactAudio.OnReleased();
         grabbedobjects = null;
         heldColliders = null;
     }

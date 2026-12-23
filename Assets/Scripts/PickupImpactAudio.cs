@@ -6,6 +6,8 @@ namespace WalkingSimulator.Presentation
     public sealed class PickupImpactAudio : MonoBehaviour
     {
         public AudioClip[] impacts;
+        public bool oncePerDrop;
+        bool dropPending;
         [Range(0f, 1f)] public float volume = .55f;
         public float minimumVelocity = 1.1f;
         [Tooltip("Optional handling sound played by GrabRotate when the object is picked up.")]
@@ -24,14 +26,18 @@ namespace WalkingSimulator.Presentation
 
         void OnCollisionEnter(Collision collision)
         {
-            if (Time.time - lastImpact < .12f || collision.relativeVelocity.magnitude < minimumVelocity || impacts == null || impacts.Length == 0) return;
+            if ((oncePerDrop ? !dropPending : Time.time - lastImpact < .12f) || collision.relativeVelocity.magnitude < minimumVelocity || impacts == null || impacts.Length == 0) return;
+            dropPending = false;
             lastImpact = Time.time;
             source.pitch = Random.Range(.94f, 1.06f);
             source.PlayOneShot(impacts[Random.Range(0, impacts.Length)], volume * Mathf.Clamp01(collision.relativeVelocity.magnitude / 6f) * AudioPreferences.SfxVolume);
         }
 
+        public void OnReleased() { dropPending = true; }
+
         public void PlayPickup()
         {
+            dropPending = false;
             if (pickups == null || pickups.Length == 0) return;
             source.pitch = Random.Range(.96f, 1.04f);
             source.PlayOneShot(pickups[Random.Range(0, pickups.Length)], pickupVolume * AudioPreferences.SfxVolume);

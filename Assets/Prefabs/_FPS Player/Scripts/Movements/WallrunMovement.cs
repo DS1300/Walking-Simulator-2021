@@ -6,7 +6,7 @@ using UnityEngine;
 public class WallrunMovement : MovementType
 {
     [SerializeField]
-    private LayerMask wallrunLayer;
+    private LayerMask wallrunLayer = default;
     [SerializeField]
     private float wallrunMinimum = 0.2f;
 

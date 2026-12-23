@@ -23,7 +23,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField]
     private float sprintMinimum = 2f;
 
-    new CameraMovement camera;
+    CameraMovement cameraMovement;
     PlayerMovement movement;
     PlayerInput playerInput;
     AnimateLean animateLean;
@@ -88,7 +88,7 @@ public class PlayerController : MonoBehaviour
         movement = GetComponent<PlayerMovement>();
         movement.AddToReset(() => { status = Status.walking; });
 
-        camera = GetComponentInChildren<CameraMovement>();
+        cameraMovement = GetComponentInChildren<CameraMovement>();
 
         if (GetComponentInChildren<AnimateLean>())
             animateLean = GetComponentInChildren<AnimateLean>();

@@ -6,7 +6,7 @@ using UnityEngine;
 public class LadderMovement : MovementType
 {
     [SerializeField]
-    private LayerMask ladderLayer;
+    private LayerMask ladderLayer = default;
     public TowerLadderAccess[] towerLadders;
     TowerLadderAccess activeLadder;
     bool enteringFromTop;
@@ -60,12 +60,8 @@ public class LadderMovement : MovementType
 
         bool goToGround = (move.y < -0.02f && movement.grounded);
 
-        if (playerInput.Jump())
-        {
-            movement.Jump((-ladderNormal + Vector3.up * 2f).normalized, 1f);
-            playerInput.ResetJump();
-            player.ChangeStatus(Status.walking);
-        }
+        // Jumping is disabled on ladders: consume the press so it does not fire after leaving.
+        if (playerInput.Jump()) playerInput.ResetJump();
 
         if (!player.hasObjectInfront(0.05f, ladderLayer) || goToGround)
         {
@@ -90,9 +86,11 @@ public class LadderMovement : MovementType
             {
                 if (access == null || !access.enabled) continue;
                 Vector3 center = movement.controller.bounds.center;
-                // Walking toward the edge in any facing (forward while facing out, or backing up) starts the descent.
+                // Facing along the ladder (out over the edge, or back to it) and walking straight toward the edge
+                // starts the descent; walking past it sideways does not.
                 Vector3 walk = transform.TransformDirection(new Vector3(playerInput.input.x, 0f, playerInput.input.y));
-                bool towardEdge = playerInput.input.y < -.02f || Vector3.Dot(Vector3.ProjectOnPlane(walk, Vector3.up), access.Outward) > .3f;
+                bool alongLadder = Mathf.Abs(Vector3.Dot(transform.forward, access.Outward)) > .5f;
+                bool towardEdge = alongLadder && Vector3.Dot(Vector3.ProjectOnPlane(walk, Vector3.up).normalized, access.Outward) > .6f;
                 bool descend = towardEdge && access.AtEntry(center);
                 bool ascend = playerInput.input.y > .02f && access.NearFace(center, player.info.radius) &&
                     Vector3.Dot(transform.forward, -access.Outward) > .4f;
@@ -139,13 +137,7 @@ public class LadderMovement : MovementType
             else input.y = -Mathf.Abs(input.y);
         }
         Bounds body = movement.controller.bounds;
-        if (playerInput.Jump())
-        {
-            movement.Jump((activeLadder.Outward + Vector3.up * 2f).normalized, 1f);
-            playerInput.ResetJump();
-            LeaveTowerLadder();
-            return;
-        }
+        if (playerInput.Jump()) playerInput.ResetJump();
 
         float landingY = activeLadder.upperLanding.position.y;
         if (enteringFromTop || steppingOff)

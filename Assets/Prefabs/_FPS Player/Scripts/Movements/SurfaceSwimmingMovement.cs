@@ -7,7 +7,7 @@ using UnityEngine;
 public class SurfaceSwimmingMovement : MovementType
 {
     [SerializeField]
-    private LayerMask topWaterLayer;
+    private LayerMask topWaterLayer = default;
     [HideInInspector]
     public Transform cameraMovement;
     

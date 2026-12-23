@@ -11,10 +11,10 @@ GameObject:
   - component: {fileID: 7626984215148197416}
   - component: {fileID: 5704367950536980576}
   - component: {fileID: 2737829591712022819}
-  - component: {fileID: 992514212983084427}
   - component: {fileID: 6557399164675315926}
   - component: {fileID: 676152812630425484}
   - component: {fileID: 6662482802804702454}
+  - component: {fileID: 3023715997839716556}
   m_Layer: 0
   m_Name: Concrete Cat Statuette
   m_TagString: Interact
@@ -83,19 +83,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
---- !u!65 &992514212983084427
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8910647575718510013}
-  m_Material: {fileID: 0}
-  m_IsTrigger: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Size: {x: 0.1530672, y: 0.2830276, z: 0.24998504}
-  m_Center: {x: 0, y: 0.1415138, z: 0}
 --- !u!54 &6557399164675315926
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -127,6 +114,7 @@ MonoBehaviour:
   impacts:
   - {fileID: 8300000, guid: 29d9fe2e611f5d24abd5c36fba672239, type: 3}
   - {fileID: 8300000, guid: a581a558678ad874e9a8d9cdc1a42c92, type: 3}
+  oncePerDrop: 0
   volume: 0.4
   minimumVelocity: 1.1
   pickups: []
@@ -144,3 +132,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   passThroughPlayer: 1
+--- !u!64 &3023715997839716556
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8910647575718510013}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 2ef555e82224fa140b00c3306e4549da, type: 2}

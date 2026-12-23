@@ -35,7 +35,13 @@ public class PickupMovementGuard : MonoBehaviour
     readonly Dictionary<Rigidbody, float> released = new Dictionary<Rigidbody, float>();
     readonly List<Rigidbody> expired = new List<Rigidbody>();
 
-    void Awake() { controller = GetComponent<CharacterController>(); }
+    PlayerController player;
+
+    void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        player = GetComponent<PlayerController>();
+    }
 
     void OnEnable() { StartCoroutine(CheckAfterPhysics()); }
 
@@ -129,6 +135,8 @@ public class PickupMovementGuard : MonoBehaviour
     public Vector3 FilterMovement(Vector3 movement)
     {
         if (!enabled || !controller || !controller.enabled) return movement;
+        // On a ladder the player hangs on the ladder, not on a prop below it; blocking here pinned them mid-climb.
+        if (player && player.status == Status.climbingLadder) return movement;
         Vector3 normal;
         float fraction = MovementFraction(movement, out normal);
         if (fraction >= 1f) return movement;

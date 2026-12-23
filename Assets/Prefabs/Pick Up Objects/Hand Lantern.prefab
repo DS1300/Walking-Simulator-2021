@@ -200,6 +200,7 @@ MonoBehaviour:
   strength: 4
   startDistance: 0
   sideScatter: 1
+  occludeHalo: 1
 --- !u!1 &6902254619770689534
 GameObject:
   m_ObjectHideFlags: 0

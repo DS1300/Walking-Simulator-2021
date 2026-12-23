@@ -356,7 +356,7 @@ MonoBehaviour:
   interactDistance: 0.95
   lidGlow:
   - {fileID: 5024915317815134922}
-  glowIntensity: 0.35
+  glowIntensity: 0.7
   glowPulseSpeed: 0.4
   audioSource: {fileID: 3842959494022661101}
   openSound: {fileID: 8300000, guid: cc6c4797ff76d8c4a817802620ab116d, type: 3}
@@ -471,6 +471,7 @@ GameObject:
   - component: {fileID: 3520430056920509108}
   - component: {fileID: 5241722292942427811}
   - component: {fileID: 4180695507704451799}
+  - component: {fileID: 1951729088653457510}
   m_Layer: 0
   m_Name: Note 9
   m_TagString: Note
@@ -619,3 +620,16 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!65 &1951729088653457510
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8701761280834252658}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 0.5, y: 0.008, z: 0.5}
+  m_Center: {x: 0.75, y: 0, z: 0.75}

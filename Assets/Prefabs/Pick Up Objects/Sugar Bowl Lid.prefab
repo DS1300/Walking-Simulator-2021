@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 6971689387257189672}
   - component: {fileID: 5087243208628706475}
   - component: {fileID: 6026533441407940981}
+  - component: {fileID: 3827064212184718857}
   m_Layer: 0
   m_Name: Sugar Bowl Lid
   m_TagString: Interact
@@ -115,6 +116,7 @@ MonoBehaviour:
   impacts:
   - {fileID: 8300000, guid: 29d9fe2e611f5d24abd5c36fba672239, type: 3}
   - {fileID: 8300000, guid: a581a558678ad874e9a8d9cdc1a42c92, type: 3}
+  oncePerDrop: 0
   volume: 0.4
   minimumVelocity: 1.1
   pickups: []
@@ -157,3 +159,25 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.0009789488, y: 0.0009789489, z: 0.0003377527}
   m_Center: {x: 2.0372681e-10, y: -3.4924597e-10, z: 0.0008543023}
+--- !u!114 &3827064212184718857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084036978101005172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a00fdf19dfc3fd84cb4649ab8cfebd42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  brokenVersion: {fileID: 5459902124159530845, guid: e8fd1856eeb4df942836b5a9042d4d02,
+    type: 3}
+  breakSpeed: 3.5
+  modelScale: 1
+  scatter: 0.6
+  breakSounds:
+  - {fileID: 8300000, guid: 3096c38191a567a44a555d9d934617d1, type: 3}
+  - {fileID: 8300000, guid: 08fb4800c39589f4689edb904dec87dc, type: 3}
+  - {fileID: 8300000, guid: 49a4bde98b6193c4e9cdded622d3f927, type: 3}
+  breakVolume: 0.6

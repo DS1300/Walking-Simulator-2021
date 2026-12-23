@@ -13,7 +13,7 @@ MeshCollider:
   serializedVersion: 4
   m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: 5275773004055656219, guid: e55339ff6f99cc2459a0052998438693, type: 3}
+  m_Mesh: {fileID: 4300000, guid: d469bff7aa8eeb04ebd3f2cf88d389b9, type: 2}
 --- !u!1 &4107375573108486692
 GameObject:
   m_ObjectHideFlags: 0
@@ -79,6 +79,7 @@ MonoBehaviour:
   impacts:
   - {fileID: 8300000, guid: 29d9fe2e611f5d24abd5c36fba672239, type: 3}
   - {fileID: 8300000, guid: a581a558678ad874e9a8d9cdc1a42c92, type: 3}
+  oncePerDrop: 0
   volume: 0.4
   minimumVelocity: 1.1
   pickups: []

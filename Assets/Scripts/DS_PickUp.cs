@@ -9,12 +9,12 @@ public class DS_PickUp : MonoBehaviour
     public bool canpick;
     public bool picked;
     private GameObject player;
-    private new GameObject camera;
+    private GameObject playerCamera;
 
     private void Start()
     {
         player = GameObject.Find("Player X");
-        camera = GameObject.Find("Main Camera");
+        playerCamera = GameObject.Find("Main Camera");
     }
 
     private void Update()
@@ -28,13 +28,13 @@ public class DS_PickUp : MonoBehaviour
             transform.Rotate(Destination.right, rotationY, Space.Self);
 
             player.GetComponent<MouseLook>().enabled = false;
-            camera.GetComponent<MouseLook>().enabled = false;
+            playerCamera.GetComponent<MouseLook>().enabled = false;
         }
 
         if (Input.GetKeyUp("r"))
         {
             player.GetComponent<MouseLook>().enabled = true;
-            camera.GetComponent<MouseLook>().enabled = true;
+            playerCamera.GetComponent<MouseLook>().enabled = true;
         }
     }
 

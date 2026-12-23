@@ -9,7 +9,7 @@ public class Bible1 : MonoBehaviour
     private Camera playerCam;
 
     private GameObject player;
-    private new GameObject camera;
+    private GameObject playerCamera;
 
     public Component cabindoorcollider2;
 
@@ -34,7 +34,7 @@ public class Bible1 : MonoBehaviour
     {
         Collected = false;
         player = GameObject.Find("Player X");
-        camera = GameObject.Find("Main Camera");
+        playerCamera = GameObject.Find("Main Camera");
 
     }
 

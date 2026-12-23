@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47cc35cd673caea4ba36c3c510e2851b, type: 3}
+  m_Name: Readme
+  m_EditorClassIdentifier: 
+  icon: {fileID: 2800000, guid: 7c1e5b0a94d34f6e8b2f6a1d3c9e5f72, type: 3}
+  title: Walking Simulator
+  sections:
+  - heading: A walk through the dark
+    text: "A first-person horror walking simulator set in a forgotten cemetery at night. The old keeper is gone, the chapel is silent and the forest has swallowed the path. Follow the notes the keeper left behind, pay your respects, and find out what waits beyond the gate."
+    linkText: 
+    url: 
+  - heading: What you do
+    text: "Explore the graveyards, cabins, tower and chapel. Find the keys, collect the notes, and pick up, rotate, throw or break the objects around you. You are not alone out there."
+    linkText: 
+    url: 
+  - heading: Controls
+    text: "WASD / Arrow Keys - Move\nMouse - Look around\nLeft Shift - Sprint\nC / Left Ctrl - Crouch\nSpace - Jump / Vault\nE - Interact / Read note\nHold Left Mouse Button - Pick up an object\nHold R + Move Mouse - Rotate the held object\nRight Mouse Button - Zoom\nEsc - Pause"
+    linkText: 
+    url: 
+  - heading: How to run it
+    text: "Open Assets/Scenes/Main Menu.unity and press Play. The game itself is in Assets/Scenes/The Game.unity.\n\nMade with Unity 2019.4.4f1 and the Universal Render Pipeline."
+    linkText: 
+    url: 
+  - heading: Credits
+    text: "Sources and licenses for the downloaded models, textures and sounds are listed in Assets/Documentation/Downloaded_Assets_And_Audio.txt."
+    linkText: 
+    url: 
+  - heading: Copyright
+    text: "\xA9 2021-2026 Smeu Daniel Alexandru. All rights reserved.\n\nThird-party assets belong to their respective authors and are used under their own licenses."
+    linkText: 
+    url: 
+  loadedLayout: 1

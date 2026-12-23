@@ -20,6 +20,7 @@ public class CrosshairGUI : MonoBehaviour
     private Camera playerCam;
     private TowerShadowEncounter towerEncounter;
     private GrabRotate grab;
+    private Notes notes;
 
     void Update()
     {
@@ -38,7 +39,7 @@ public class CrosshairGUI : MonoBehaviour
                 m_DefaultReticle = false;
                 m_UseReticle = true;
             }
-            if (hit.collider.gameObject.tag == "Note")
+            if (hit.collider.gameObject.tag == "Note" && (notes == null || notes.CanRead(hit.collider)))
             {
                 m_DefaultReticle = false;
                 m_UseReticle = true;
@@ -140,6 +141,7 @@ public class CrosshairGUI : MonoBehaviour
     {
         towerEncounter = FindObjectOfType<TowerShadowEncounter>();
         grab = FindObjectOfType<GrabRotate>();
+        notes = FindObjectOfType<Notes>();
         if (m_DefaultReticle)
         {
             m_crosshairRect = new Rect((Screen.width - m_crosshairTexture.width) / 2,

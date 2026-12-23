@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4105112598900376282}
   - component: {fileID: 2173460375427820399}
   - component: {fileID: 5769266246081721119}
+  - component: {fileID: 6970060298098017233}
   m_Layer: 0
   m_Name: Yew Bush A
   m_TagString: Untagged
@@ -79,3 +80,22 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+--- !u!205 &6970060298098017233
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5007706694182787136}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0.061448276, y: 0.52500004, z: 0}
+  m_Size: 1.5723921
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5769266246081721119}
+  m_Enabled: 1

@@ -36,6 +36,7 @@ namespace WalkingSimulator.Presentation
                 return;
             }
             instance = this;
+            transform.SetParent(null);
             DontDestroyOnLoad(gameObject);
             source.volume = 0;
             source.Play();

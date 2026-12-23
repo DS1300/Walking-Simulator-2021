@@ -137,7 +137,15 @@ namespace WalkingSimulator.Presentation
                         var source = light.light != null ? light.light.GetComponent<VolumetricLightSource>() : null;
                         // Point lights only scatter through the Point Lights multiplier (off by default), unless they
                         // have their own VolumetricLightSource, like the carried Hand Lantern.
-                        if (source != null) strength *= source.strength;
+                        if (source != null)
+                        {
+                            strength *= source.strength;
+                            if (strength > 0f && source.occludeHalo &&
+                                Physics.Linecast(cameraPos, source.transform.position, out RaycastHit hit,
+                                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                                !hit.transform.IsChildOf(source.transform.parent))
+                                strength = 0f;
+                        }
                         else if (light.lightType == LightType.Point) strength *= volume.pointLights.value;
                         if (strength > 0f)
                         {

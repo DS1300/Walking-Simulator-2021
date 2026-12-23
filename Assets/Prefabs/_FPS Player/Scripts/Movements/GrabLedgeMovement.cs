@@ -6,7 +6,7 @@ using UnityEngine;
 public class GrabLedgeMovement : MovementType
 {
     [SerializeField]
-    private LayerMask ledgeLayer;
+    private LayerMask ledgeLayer = default;
     [HideInInspector]
     public Vector3 pushFrom;
     [HideInInspector]

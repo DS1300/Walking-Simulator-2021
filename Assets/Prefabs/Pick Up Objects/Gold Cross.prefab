@@ -124,7 +124,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1efc7c689ee6d54f83455e04a70642e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  impacts: []
+  impacts:
+  - {fileID: 8300000, guid: ed576fbe4cc13334cb66f9c31005f711, type: 3}
+  oncePerDrop: 1
   volume: 0.3
   minimumVelocity: 1.4
   pickups: []

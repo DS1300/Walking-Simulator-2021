@@ -16,8 +16,9 @@ GameObject:
   - component: {fileID: 1210159121198939405}
   - component: {fileID: 1940964735864574161}
   - component: {fileID: 580868587098347134}
+  - component: {fileID: 1708316567391103670}
   m_Layer: 0
-  m_Name: Tea Cup 1
+  m_Name: Tea Cup
   m_TagString: Interact
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115,6 +116,7 @@ MonoBehaviour:
   impacts:
   - {fileID: 8300000, guid: 29d9fe2e611f5d24abd5c36fba672239, type: 3}
   - {fileID: 8300000, guid: a581a558678ad874e9a8d9cdc1a42c92, type: 3}
+  oncePerDrop: 0
   volume: 0.4
   minimumVelocity: 1.1
   pickups: []
@@ -157,3 +159,25 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.0010691837, y: 0.0013296532, z: 0.00067350466}
   m_Center: {x: 0, y: 0.00013023481, z: 0.00036060833}
+--- !u!114 &1708316567391103670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7251084727936897186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a00fdf19dfc3fd84cb4649ab8cfebd42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  brokenVersion: {fileID: 7150976164756297868, guid: e27179988c0b9d34898db767063adc4c,
+    type: 3}
+  breakSpeed: 3.5
+  modelScale: 1
+  scatter: 0.6
+  breakSounds:
+  - {fileID: 8300000, guid: 3096c38191a567a44a555d9d934617d1, type: 3}
+  - {fileID: 8300000, guid: 08fb4800c39589f4689edb904dec87dc, type: 3}
+  - {fileID: 8300000, guid: 49a4bde98b6193c4e9cdded622d3f927, type: 3}
+  breakVolume: 0.6

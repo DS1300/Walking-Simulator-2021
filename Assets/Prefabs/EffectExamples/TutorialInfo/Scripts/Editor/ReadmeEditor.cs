@@ -24,6 +24,9 @@ public class ReadmeEditor : Editor {
 		if (!SessionState.GetBool(kShowedReadmeSessionStateName, false ))
 		{
 			var readme = SelectReadme();
+			// Bring the Inspector forward, it may be docked behind the Scene view.
+			if (readme)
+				EditorApplication.ExecuteMenuItem("Window/General/Inspector");
 			SessionState.SetBool(kShowedReadmeSessionStateName, true);
 			
 			if (readme && !readme.loadedLayout)
@@ -66,13 +69,13 @@ public class ReadmeEditor : Editor {
 		var readme = (Readme)target;
 		Init();
 		
-		var iconWidth = Mathf.Min(EditorGUIUtility.currentViewWidth/3f - 20f, 128f);
-		
-		GUILayout.BeginHorizontal("In BigTitle");
+		if (readme.icon)
 		{
-			GUILayout.Label(readme.icon, GUILayout.Width(iconWidth), GUILayout.Height(iconWidth));
-			GUILayout.Label(readme.title, TitleStyle);
+			var height = Mathf.Min(EditorGUIUtility.currentViewWidth * readme.icon.height / readme.icon.width, 400f);
+			GUI.DrawTexture(GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true)), readme.icon, ScaleMode.ScaleAndCrop);
 		}
+		GUILayout.BeginHorizontal("In BigTitle");
+		GUILayout.Label(readme.title, TitleStyle);
 		GUILayout.EndHorizontal();
 	}
 	

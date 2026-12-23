@@ -10,14 +10,14 @@ public class Key2 : MonoBehaviour
     private Camera playerCam;
 
     private GameObject player;
-    private new GameObject camera;
+    private GameObject playerCamera;
 
     public Component cabindoorcollider2;
 
     void Start()
     {
         player = GameObject.Find("Player X");
-        camera = GameObject.Find("Main Camera");
+        playerCamera = GameObject.Find("Main Camera");
     }
 
     void Update()

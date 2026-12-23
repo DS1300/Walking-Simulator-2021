@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -38,8 +38,38 @@ public class PlayerMovement : InterpolatedTransform
     public override void OnEnable()
     {
         base.OnEnable();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.pauseStateChanged += EditorPauseChanged;
+#endif
         controller = GetComponent<CharacterController>();
     }
+
+#if UNITY_EDITOR
+    Vector3 positionAtEditorPause;
+    bool recordedEditorPause;
+
+    void OnDisable()
+    {
+        UnityEditor.EditorApplication.pauseStateChanged -= EditorPauseChanged;
+        recordedEditorPause = false;
+    }
+
+    void EditorPauseChanged(UnityEditor.PauseState state)
+    {
+        if (state == UnityEditor.PauseState.Paused)
+        {
+            positionAtEditorPause = transform.position;
+            recordedEditorPause = true;
+            return;
+        }
+        if (recordedEditorPause && positionAtEditorPause != transform.position)
+        {
+            ForgetPreviousTransforms();
+            Physics.SyncTransforms();
+        }
+        recordedEditorPause = false;
+    }
+#endif
 
     private void Awake()
     {
@@ -205,6 +235,7 @@ public class PlayerMovement : InterpolatedTransform
     CollisionFlags MoveController(Vector3 movement)
     {
         pickupSupport = false;
+        if (!controller.enabled) return CollisionFlags.None;
         return pickupGuard && pickupGuard.enabled ? pickupGuard.Move(movement) : controller.Move(movement);
     }
 

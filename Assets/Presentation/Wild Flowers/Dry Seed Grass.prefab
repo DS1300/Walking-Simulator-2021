@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7304076875225319613}
   - component: {fileID: 7839180137735375660}
   - component: {fileID: 4541953477051634531}
+  - component: {fileID: 4454919971660157613}
   m_Layer: 0
   m_Name: Dry Seed Grass
   m_TagString: Untagged
@@ -79,3 +80,22 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+--- !u!205 &4454919971660157613
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7162133995729106807}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0.375, z: 0}
+  m_Size: 0.75
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4541953477051634531}
+  m_Enabled: 1

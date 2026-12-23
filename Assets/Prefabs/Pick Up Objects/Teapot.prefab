@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 4051374165340627107}
   - component: {fileID: 4842426071977609957}
   - component: {fileID: 6764938487481894673}
+  - component: {fileID: 3758871900367065352}
   m_Layer: 0
   m_Name: Teapot
   m_TagString: Interact
@@ -115,6 +116,7 @@ MonoBehaviour:
   impacts:
   - {fileID: 8300000, guid: 29d9fe2e611f5d24abd5c36fba672239, type: 3}
   - {fileID: 8300000, guid: a581a558678ad874e9a8d9cdc1a42c92, type: 3}
+  oncePerDrop: 0
   volume: 0.4
   minimumVelocity: 1.1
   pickups: []
@@ -157,3 +159,25 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.0016475214, y: 0.00267794, z: 0.0012197901}
   m_Center: {x: 0, y: -0.00005020271, z: 0.000608033}
+--- !u!114 &3758871900367065352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529993570140616626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a00fdf19dfc3fd84cb4649ab8cfebd42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  brokenVersion: {fileID: 2453636532171823813, guid: 644e9748e9f737f46a9be806c166900d,
+    type: 3}
+  breakSpeed: 3.5
+  modelScale: 1
+  scatter: 0.6
+  breakSounds:
+  - {fileID: 8300000, guid: 3096c38191a567a44a555d9d934617d1, type: 3}
+  - {fileID: 8300000, guid: 08fb4800c39589f4689edb904dec87dc, type: 3}
+  - {fileID: 8300000, guid: 49a4bde98b6193c4e9cdded622d3f927, type: 3}
+  breakVolume: 0.6
