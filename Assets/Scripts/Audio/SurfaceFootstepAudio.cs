@@ -79,7 +79,7 @@ namespace WalkingSimulator.Presentation
                 paused = pause;
             }
 
-            Vector3 velocity = controller.velocity;
+            Vector3 velocity = movement != null ? movement.Velocity : controller.velocity;
             if (player != null && player.status == Status.climbingLadder)
             {
                 source.Stop();

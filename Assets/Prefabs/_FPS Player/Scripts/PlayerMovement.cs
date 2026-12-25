@@ -24,6 +24,11 @@ public class PlayerMovement : InterpolatedTransform
     [HideInInspector]
     public bool playerControl = false;
 
+    // Share of the set speeds the player really moves at, measured before the stutter fix, so the walking pace stays the same.
+    const float MoveScale = .69f;
+    // Velocity in the same units as the set speeds.
+    public Vector3 Velocity => controller.velocity / MoveScale;
+
     public bool grounded = false;
     public Vector3 jump = Vector3.zero;
     Vector3 jumpedDir;
@@ -38,6 +43,7 @@ public class PlayerMovement : InterpolatedTransform
     public override void OnEnable()
     {
         base.OnEnable();
+        lastPosition = transform.position;
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.pauseStateChanged += EditorPauseChanged;
 #endif
@@ -99,9 +105,20 @@ public class PlayerMovement : InterpolatedTransform
         onReset.Invoke();
     }
 
+    // Where this script last left the player. Any other position means something else moved them,
+    // such as dragging the player in the Scene view, so the movement continues from there.
+    Vector3 lastPosition;
+
+    void KeepOutsideMove()
+    {
+        if (transform.position != lastPosition) ForgetPreviousTransforms();
+    }
+
     public override void Update()
     {
+        KeepOutsideMove();
         base.Update();
+        lastPosition = transform.position;
 
         if (forceTime > 0)
             forceTime -= Time.deltaTime;
@@ -109,7 +126,10 @@ public class PlayerMovement : InterpolatedTransform
 
     public override void FixedUpdate()
     {
+        KeepOutsideMove();
         base.FixedUpdate();
+        // The controller must start from the restored position, not the one shown between steps, or part of each step is lost.
+        Physics.SyncTransforms();
         if (forceTime > 0)
         {
             if(forceGravity)
@@ -121,6 +141,7 @@ public class PlayerMovement : InterpolatedTransform
     public override void LateFixedUpdate()
     {
         base.LateFixedUpdate();
+        lastPosition = transform.position;
     }
 
     public void Move(Vector2 input, bool sprint, bool crouching)
@@ -236,6 +257,7 @@ public class PlayerMovement : InterpolatedTransform
     {
         pickupSupport = false;
         if (!controller.enabled) return CollisionFlags.None;
+        movement *= MoveScale;
         return pickupGuard && pickupGuard.enabled ? pickupGuard.Move(movement) : controller.Move(movement);
     }
 

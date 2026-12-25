@@ -19,7 +19,8 @@ Shader "Walking Simulator/Rim Highlight"
             Blend One One
             ZWrite Off
             ZTest LEqual
-            Offset -1, -1
+            // No slope offset: it pulled edge-on faces in front of nearby walls, showing as thin lines from outside.
+            Offset 0, -1
 
             HLSLPROGRAM
             #pragma vertex vert

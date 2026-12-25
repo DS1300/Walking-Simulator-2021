@@ -27,7 +27,7 @@ public class LadderClimbAudio : MonoBehaviour
         }
         if (pause) return;
 
-        float speed = Mathf.Abs(movement.controller.velocity.y);
+        float speed = Mathf.Abs(movement.Velocity.y);
         if (!player.enabled || !movement.enabled || player.status != Status.climbingLadder ||
             Mathf.Abs(Input.GetAxisRaw("Vertical")) < .02f || speed < .05f)
         {

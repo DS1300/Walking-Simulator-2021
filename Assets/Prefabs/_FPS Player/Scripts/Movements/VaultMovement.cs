@@ -56,7 +56,7 @@ public class VaultMovement : MovementType
         if (!canInteract) return;
         if (playerStatus == changeTo) return;
 
-        float movementAdjust = (Vector3.ClampMagnitude(movement.controller.velocity, 16f).magnitude / 16f);
+        float movementAdjust = (Vector3.ClampMagnitude(movement.Velocity, 16f).magnitude / 16f);
         float checkDis = player.info.radius + movementAdjust;
 
         if (player.hasObjectInfront(checkDis, vaultLayer) && playerInput.Jump())
