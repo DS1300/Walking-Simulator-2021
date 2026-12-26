@@ -113,8 +113,6 @@ namespace WalkingSimulator.Presentation
             operation.allowSceneActivation = true;
             while (!operation.isDone) yield return null;
             yield return null;
-            // Compile every shader variant behind the black curtain instead of the first time each one is seen.
-            Shader.WarmupAllShaders();
             // A skip can come before the level has finished loading: stay black until frames are smooth again (at most 3 s).
             float settleEnd = Time.unscaledTime + 3f;
             for (int smooth = 0; smooth < 5 && Time.unscaledTime < settleEnd; )
