@@ -939950,7 +939950,7 @@ MeshCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 4
-  m_Convex: 0
+  m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -1753392303705171099, guid: 63cf84b09698caa4cb05c7ba33e0203f, type: 3}
 --- !u!1 &1047754814
@@ -1018146,7 +1018146,7 @@ MeshCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 4
-  m_Convex: 0
+  m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -1753392303705171099, guid: 63cf84b09698caa4cb05c7ba33e0203f, type: 3}
 --- !u!1001 &1289100057
